@@ -1,4 +1,84 @@
+import '../features/diary/domain/meal_type.dart';
+
 /// All user-facing (Polish) UI strings live here, so i18n can be added later.
 abstract final class S {
   static const appName = 'Kęsik';
+
+  // Common
+  static const noData = 'brak danych';
+  static const retry = 'Spróbuj ponownie';
+  static const cancel = 'Anuluj';
+  static const ok = 'OK';
+  static const genericError = 'Coś poszło nie tak.';
+
+  // Diary
+  static const today = 'Dziś';
+  static const yesterday = 'Wczoraj';
+  static const previousDay = 'Poprzedni dzień';
+  static const nextDay = 'Następny dzień';
+  static const scan = 'Skanuj';
+  static const daySummary = 'Podsumowanie dnia';
+  static const protein = 'Białko';
+  static const fat = 'Tłuszcze';
+  static const carbs = 'Węglowodany';
+  static const energy = 'Energia';
+  static const partialData =
+      'Niektóre produkty nie mają pełnych danych, suma może być zaniżona.';
+  static const emptyMeal = 'Nic nie dodano';
+  static const entryDeleted = 'Usunięto wpis';
+  static const undo = 'Cofnij';
+  static const diaryLoadError = 'Nie udało się wczytać dziennika.';
+
+  static String mealType(MealType type) => switch (type) {
+    MealType.breakfast => 'Śniadanie',
+    MealType.lunch => 'Obiad',
+    MealType.dinner => 'Kolacja',
+    MealType.snack => 'Przekąska',
+  };
+
+  // Scanner
+  static const scannerTitle = 'Zeskanuj kod kreskowy';
+  static const scannerHint = 'Skieruj aparat na kod kreskowy produktu';
+  static const enterBarcode = 'Wpisz kod ręcznie';
+  static const barcodeLabel = 'Kod kreskowy';
+  static const invalidBarcode = 'Kod powinien mieć od 6 do 14 cyfr.';
+  static const search = 'Szukaj';
+  static const cameraPermissionDenied =
+      'Brak dostępu do aparatu. Zezwól na dostęp do aparatu w ustawieniach '
+      'telefonu albo wpisz kod ręcznie.';
+  static const cameraUnavailable =
+      'Nie udało się uruchomić aparatu. Możesz wpisać kod ręcznie.';
+
+  // Product
+  static const productTitle = 'Produkt';
+  static const unnamedProduct = 'Produkt bez nazwy';
+  static const per100g = 'Wartości odżywcze w 100 g';
+  static const ingredients = 'Skład';
+  static const barcode = 'Kod';
+  static const noConnection =
+      'Brak połączenia z internetem, a tego produktu nie ma jeszcze w '
+      'pamięci telefonu.';
+  static const productNotFound =
+      'Nie znaleziono produktu w bazie Open Food Facts.';
+  static const addManually = 'Dodaj produkt ręcznie';
+  static const manualAddComingSoon =
+      'Ręczne dodawanie produktów pojawi się wkrótce.';
+
+  // Add to diary
+  static const addToDiary = 'Dodaj do dziennika';
+  static const portionGrams = 'Porcja (g)';
+  static const meal = 'Posiłek';
+  static const invalidGrams = 'Podaj gramaturę większą od 0.';
+  static const portionPreview = 'W tej porcji';
+  static const addedToDiary = 'Dodano do dziennika';
+
+  // About
+  static const about = 'O aplikacji';
+  static const version = 'Wersja';
+  static const dataSourceTitle = 'Źródło danych';
+  static const dataSourceBody =
+      'Dane o produktach pochodzą z bazy Open Food Facts '
+      '(openfoodfacts.org), tworzonej przez społeczność i udostępnianej na '
+      'licencji Open Database License (ODbL). Dane mogą być niepełne lub '
+      'zawierać błędy.';
 }

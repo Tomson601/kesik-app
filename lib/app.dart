@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/strings.dart';
+import 'features/diary/presentation/diary_screen.dart';
 
 class KesikApp extends StatelessWidget {
   const KesikApp({super.key});
@@ -19,7 +20,7 @@ class KesikApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const Scaffold(body: Center(child: Text(S.appName))),
+      home: const DiaryScreen(),
     );
   }
 }

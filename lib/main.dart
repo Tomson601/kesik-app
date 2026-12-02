@@ -7,5 +7,12 @@ import 'app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pl_PL');
-  runApp(const ProviderScope(child: KesikApp()));
+  runApp(
+    ProviderScope(
+      // Network errors (e.g. unknown barcode) are shown to the user with a
+      // retry button instead of being retried automatically.
+      retry: (retryCount, error) => null,
+      child: const KesikApp(),
+    ),
+  );
 }
