@@ -21,14 +21,22 @@ final bundledProductSourceProvider = FutureProvider<BundledProductSource?>((
   }
 });
 
-/// Bundled product thumbnails, or null when unavailable.
+/// Number of image pack shards for the bundled dataset (0: no image pack).
+final imageShardsProvider = FutureProvider<int>((ref) async {
+  final source = await ref.watch(bundledProductSourceProvider.future);
+  return source == null ? 0 : source.imageShards();
+});
+
+/// Thumbnails from the downloaded image pack, or null when the dataset has
+/// none. Invalidate after downloading or deleting the pack.
 final bundledImageStoreProvider = FutureProvider<BundledImageStore?>((
   ref,
 ) async {
-  final source = await ref.watch(bundledProductSourceProvider.future);
-  if (source == null) return null;
-  final shards = await source.imageShards();
-  return shards > 0 ? BundledImageStore(shards: shards) : null;
+  final shards = await ref.watch(imageShardsProvider.future);
+  if (shards <= 0) return null;
+  final store = BundledImageStore(shards: shards);
+  ref.onDispose(store.close);
+  return store;
 });
 
 /// Thumbnail bytes for a barcode from the bundled image store.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,11 +11,12 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/macro_donut.dart';
+import '../../settings/presentation/image_pack_providers.dart';
 import '../domain/goal_calculator.dart';
 import '../domain/user_profile.dart';
 import 'profile_providers.dart';
 
-enum _Step { welcome, goal, body, activity, summary }
+enum _Step { welcome, images, goal, body, activity, summary }
 
 /// First-run setup (goal, body data, activity, targets). With [initial] it
 /// edits an existing profile and pops when saved.
@@ -46,6 +49,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     text: _initialNumber(widget.initial?.weightKg),
   );
 
+  /// First run only: download the offline image pack after saving.
+  bool _downloadImages = false;
+
   /// Hand-edited targets; null means "use the calculated ones".
   DailyGoals? _customGoals;
   bool _saving = false;
@@ -53,7 +59,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static String _initialNumber(double? v) => v == null ? '' : formatNumber(v);
 
   List<_Step> get _steps => [
-    if (!_editing) _Step.welcome,
+    if (!_editing) ...[_Step.welcome, _Step.images],
     _Step.goal,
     if (_goal != GoalType.none) ...[_Step.body, _Step.activity, _Step.summary],
   ];
@@ -128,9 +134,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final profile = _goal == GoalType.none
         ? draft.withoutGoals()
         : draft.copyWith(goals: _customGoals ?? calculateGoals(draft)?.goals);
+    // Read before saving: the first save replaces this screen.
+    final imagePack = !_editing && _downloadImages
+        ? ref.read(imagePackProvider.notifier)
+        : null;
     setState(() => _saving = true);
     try {
       await ref.read(profileProvider.notifier).save(profile);
+      if (imagePack != null) unawaited(imagePack.download());
       if (!mounted) return;
       if (_editing) {
         final messenger = ScaffoldMessenger.of(context);
@@ -238,6 +249,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _buildStep(BuildContext context) => switch (_step) {
     _Step.welcome => const _WelcomeStep(),
+    _Step.images => _StepScaffold(
+      title: S.stepDataTitle,
+      subtitle: S.stepDataBody,
+      children: [
+        _OptionCard(
+          icon: Icons.cloud_outlined,
+          title: S.dataOnlineTitle,
+          subtitle: S.dataOnlineBody,
+          selected: !_downloadImages,
+          onTap: () => setState(() => _downloadImages = false),
+        ),
+        _OptionCard(
+          icon: Icons.download_for_offline_outlined,
+          title: S.dataOfflineTitle,
+          subtitle: S.dataOfflineBody,
+          selected: _downloadImages,
+          onTap: () => setState(() => _downloadImages = true),
+        ),
+      ],
+    ),
     _Step.goal => _StepScaffold(
       title: S.stepGoalTitle,
       subtitle: S.stepGoalBody,

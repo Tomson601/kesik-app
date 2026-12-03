@@ -1,17 +1,18 @@
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/db/bundled_products_db.dart';
 
-/// Product thumbnails (WebP) shipped with the app, split into [shards]
-/// databases by `int(barcode) % shards`. A shard is copied out of the APK
-/// the first time one of its images is needed.
+/// Product thumbnails (WebP) from the optional offline image pack, split
+/// into [shards] databases by `int(barcode) % shards`. The pack is
+/// downloaded by the user (see ImagePackDownloader); a shard that is not on
+/// the device simply yields no images.
 class BundledImageStore {
-  BundledImageStore({required this.shards, this._factory, this._loadAsset});
+  BundledImageStore({required this.shards, this._factory});
 
   final int shards;
   final DatabaseFactory? _factory;
-  final AssetLoader? _loadAsset;
   final _open = <int, Future<Database?>>{};
 
   Future<Uint8List?> imageFor(String barcode) async {
@@ -31,22 +32,26 @@ class BundledImageStore {
 
   /// Closes the shards opened so far.
   Future<void> close() async {
-    for (final db in _open.values) {
+    final open = [..._open.values];
+    _open.clear();
+    for (final db in open) {
       await (await db)?.close();
     }
-    _open.clear();
   }
 
   Future<Database?> _openShard(int shard) async {
+    final factory = _factory ?? databaseFactory;
     try {
-      return await openAssetDatabase(
-        bundledImagesAsset(shard),
+      final path = p.join(
+        await factory.getDatabasesPath(),
         bundledImagesFileName(bundledDbVersion, shard),
-        factory: _factory,
-        loadAsset: _loadAsset,
+      );
+      if (!await factory.databaseExists(path)) return null;
+      return await factory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
       );
     } catch (e) {
-      // Image shards are optional (e.g. not built in a fresh clone).
       debugPrint('Image shard $shard unavailable: $e');
       return null;
     }

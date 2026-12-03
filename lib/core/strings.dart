@@ -243,6 +243,29 @@ abstract final class S {
       'ustawienia. Tego nie da się cofnąć.';
   static const deleteAllConfirm = 'Usuń wszystko';
 
+  // Offline image pack
+  static const imagePackSize = 'ok. 110 MB';
+  static const imagePack = 'Zdjęcia produktów offline';
+  static const imagePackMissing =
+      'Nie pobrano. Zdjęcia ładują się z internetu.';
+  static String imagePackReady(int bytes) =>
+      'Pobrano (${megabytes(bytes)}). Zdjęcia działają bez internetu.';
+  static String imagePackDownloading(double progress) =>
+      'Pobieranie… ${(progress * 100).floor()}%';
+  static const imagePackUnavailable = 'Niedostępne w tej wersji aplikacji.';
+  static const imagePackNoConnection =
+      'Brak połączenia. Pobieranie przerwane, spróbuj ponownie.';
+  static const imagePackFailed = 'Nie udało się pobrać zdjęć.';
+  static const download = 'Pobierz';
+  static const imagePackDownloadBody =
+      'Pakiet zdjęć zajmuje $imagePackSize. Najlepiej pobierz go przez '
+      'Wi-Fi. Pobieranie trwa w tle.';
+  static const imagePackDelete = 'Usunąć zdjęcia offline?';
+  static const imagePackDeleteBody =
+      'Zdjęcia produktów będą ładowane z internetu. Pakiet możesz pobrać '
+      'ponownie w każdej chwili.';
+  static String megabytes(int bytes) => '${(bytes / 1000000).round()} MB';
+
   // Statistics
   static const stats = 'Statystyki';
   static String rangeLabel(StatsRange range) => '${range.days} dni';
@@ -302,6 +325,17 @@ abstract final class S {
   static const back = 'Wstecz';
   static const save = 'Zapisz';
   static const saveAndStart = 'Zapisz i zaczynamy';
+  static const stepDataTitle = 'Zdjęcia produktów';
+  static const stepDataBody =
+      'Baza produktów jest w aplikacji i działa bez internetu. Zdjęcia możesz '
+      'ładować na bieżąco albo pobrać od razu. Zmienisz to w ustawieniach.';
+  static const dataOnlineTitle = 'Z internetu';
+  static const dataOnlineBody =
+      'Zdjęcia ładują się, gdy są potrzebne. Nie zajmują miejsca na start.';
+  static const dataOfflineTitle = 'Pobierz pakiet ($imagePackSize)';
+  static const dataOfflineBody =
+      'Zdjęcia działają bez internetu. Pobieranie ruszy w tle, najlepiej '
+      'przez Wi-Fi.';
   static const stepGoalTitle = 'Jaki masz cel?';
   static const stepGoalBody = 'Możesz go później zmienić w ustawieniach.';
   static const stepBodyTitle = 'Opowiedz o sobie';

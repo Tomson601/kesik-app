@@ -55,6 +55,7 @@ key.properties
 *.jks
 *.keystore
 
-# Bundled product images (~100 MB) are generated locally by
-# tool/product_db/build_images_db.py, not stored in git.
+# Product image shards (~110 MB) are generated locally by
+# tool/product_db/build_images_db.py and published as a GitHub Release
+# (images-v<dataset version>), not stored in git or bundled in the APK.
 /assets/db/images/*.db

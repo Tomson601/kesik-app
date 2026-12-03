@@ -10,7 +10,45 @@ import '../../recipes/presentation/my_recipes_screen.dart';
 import '../domain/app_settings.dart';
 import '../../stats/presentation/weight_dialog.dart';
 import 'about_screen.dart';
+import 'image_pack_providers.dart';
 import 'settings_providers.dart';
+
+/// Confirmation dialog; true when the user picks [action].
+Future<bool> _confirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String action,
+  bool destructive = false,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final colors = Theme.of(context).colorScheme;
+      return AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(S.cancel),
+          ),
+          FilledButton(
+            style: destructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: colors.error,
+                    foregroundColor: colors.onError,
+                  )
+                : null,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ],
+      );
+    },
+  );
+  return result ?? false;
+}
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -18,42 +56,6 @@ class SettingsScreen extends ConsumerWidget {
   void _push(BuildContext context, Widget screen) =>
       Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => screen));
-
-  Future<bool> _confirm(
-    BuildContext context, {
-    required String title,
-    required String body,
-    required String action,
-    bool destructive = false,
-  }) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final colors = Theme.of(context).colorScheme;
-        return AlertDialog(
-          title: Text(title),
-          content: Text(body),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(S.cancel),
-            ),
-            FilledButton(
-              style: destructive
-                  ? FilledButton.styleFrom(
-                      backgroundColor: colors.error,
-                      foregroundColor: colors.onError,
-                    )
-                  : null,
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(action),
-            ),
-          ],
-        );
-      },
-    );
-    return result ?? false;
-  }
 
   Future<void> _clearCache(BuildContext context, WidgetRef ref) async {
     final confirmed = await _confirm(
@@ -183,6 +185,7 @@ class SettingsScreen extends ConsumerWidget {
           _Section(
             title: S.dataSection,
             children: [
+              const _ImagePackTile(),
               ListTile(
                 leading: const Icon(Icons.cleaning_services_outlined),
                 title: const Text(S.clearCache),
@@ -222,6 +225,86 @@ class SettingsScreen extends ConsumerWidget {
     AppThemeMode.light => Icons.light_mode_outlined,
     AppThemeMode.dark => Icons.dark_mode_outlined,
   };
+}
+
+/// Download / cancel / delete the offline product image pack.
+class _ImagePackTile extends ConsumerWidget {
+  const _ImagePackTile();
+
+  Future<void> _download(BuildContext context, WidgetRef ref) async {
+    final confirmed = await _confirm(
+      context,
+      title: S.imagePack,
+      body: S.imagePackDownloadBody,
+      action: S.download,
+    );
+    if (confirmed) await ref.read(imagePackProvider.notifier).download();
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final confirmed = await _confirm(
+      context,
+      title: S.imagePackDelete,
+      body: S.imagePackDeleteBody,
+      action: S.delete,
+    );
+    if (confirmed) await ref.read(imagePackProvider.notifier).delete();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pack = ref.watch(imagePackProvider).value;
+    const icon = Icon(Icons.photo_library_outlined);
+    const title = Text(S.imagePack);
+    if (pack == null) return const ListTile(leading: icon, title: title);
+
+    return switch (pack.status) {
+      ImagePackStatus.unavailable => const ListTile(
+        leading: icon,
+        title: title,
+        subtitle: Text(S.imagePackUnavailable),
+        enabled: false,
+      ),
+      ImagePackStatus.missing => ListTile(
+        leading: icon,
+        title: title,
+        subtitle: Text(switch (pack.error) {
+          ImagePackError.noConnection => S.imagePackNoConnection,
+          ImagePackError.failed => S.imagePackFailed,
+          null => '${S.imagePackMissing} ${S.imagePackSize}.',
+        }),
+        trailing: TextButton(
+          onPressed: () => _download(context, ref),
+          child: const Text(S.download),
+        ),
+      ),
+      ImagePackStatus.downloading => ListTile(
+        leading: icon,
+        title: title,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(S.imagePackDownloading(pack.progress)),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(value: pack.progress),
+          ],
+        ),
+        trailing: TextButton(
+          onPressed: ref.read(imagePackProvider.notifier).cancel,
+          child: const Text(S.cancel),
+        ),
+      ),
+      ImagePackStatus.ready => ListTile(
+        leading: icon,
+        title: title,
+        subtitle: Text(S.imagePackReady(pack.sizeBytes)),
+        trailing: TextButton(
+          onPressed: () => _delete(context, ref),
+          child: const Text(S.delete),
+        ),
+      ),
+    };
+  }
 }
 
 class _Section extends StatelessWidget {

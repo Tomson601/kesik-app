@@ -44,6 +44,9 @@ void main() {
     await tester.tap(snack);
     await tester.pumpAndSettle();
 
+    // No bundled dataset in this test, so no image pack to download.
+    expect(find.text('Niedostępne w tej wersji aplikacji.'), findsOneWidget);
+
     final saved = await tester.runAsync(() => SettingsRepository(db).load());
     expect(
       saved,

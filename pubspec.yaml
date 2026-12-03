@@ -74,8 +74,8 @@ flutter:
     - assets/brand/logo.png
     - assets/brand/mark.png
     - assets/db/products_pl.db
-    # Optional image shards built by tool/product_db/build_images_db.py.
-    - assets/db/images/
+    # Product images are not bundled: they are an optional download from
+    # GitHub Releases (see lib/features/settings/data/image_pack_downloader.dart).
 
   fonts:
     - family: Manrope

@@ -13,8 +13,22 @@ const _maxOldShards = 16;
 
 String bundledDbFileName(int version) => 'products_pl_v$version.db';
 
-String bundledImagesAsset(int shard) =>
-    'assets/db/images/products_pl_images_$shard.db';
+/// GitHub repository whose releases host the optional image pack.
+const imagePackRepository = 'Tomson601/kesik-app';
+
+/// Release tag holding the image shards for [bundledDbVersion].
+const imagePackTag = 'images-v$bundledDbVersion';
+
+/// Name of image shard [shard] as built by tool/product_db/build_images_db.py
+/// and uploaded to the [imagePackTag] release.
+String imagePackAssetName(int shard) => 'products_pl_images_$shard.db';
+
+/// Download URL of image shard [shard].
+Uri imagePackUrl(int shard) => Uri.https(
+  'github.com',
+  '/$imagePackRepository/releases/download/$imagePackTag/'
+      '${imagePackAssetName(shard)}',
+);
 
 String bundledImagesFileName(int version, int shard) =>
     'products_pl_images_v${version}_$shard.db';

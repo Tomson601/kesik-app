@@ -81,35 +81,36 @@ void main() {
     expect(loads, 1, reason: 'asset copied only on first open');
   });
 
-  test('image store reads from the right shard, copying it lazily', () async {
+  test('image store reads downloaded shards, missing ones yield null', () async {
     final image = Uint8List.fromList([1, 2, 3, 4]);
-    // 2 shards: barcode 10 -> shard 0, barcode 11 -> shard 1.
+    // 2 shards: barcode 10 -> shard 0, barcode 11 -> shard 1 (not downloaded).
     final shard0 = await databaseBytes(tmp, 's0.db', (db) async {
       await db.execute(
         'CREATE TABLE images (barcode TEXT PRIMARY KEY, data BLOB NOT NULL)',
       );
       await db.insert('images', {'barcode': '10', 'data': image});
     });
-
-    final loaded = <String>[];
-    Future<ByteData> loadAsset(String asset) async {
-      loaded.add(asset);
-      if (asset == bundledImagesAsset(0)) return ByteData.sublistView(shard0);
-      throw Exception('missing asset $asset');
-    }
-
-    final store = BundledImageStore(
-      shards: 2,
-      factory: factory,
-      loadAsset: loadAsset,
+    await factory.writeDatabaseBytes(
+      p.join(
+        await factory.getDatabasesPath(),
+        bundledImagesFileName(bundledDbVersion, 0),
+      ),
+      shard0,
     );
+
+    final store = BundledImageStore(shards: 2, factory: factory);
     addTearDown(store.close);
     expect(await store.imageFor('10'), image);
     expect(await store.imageFor('20'), isNull, reason: 'not in shard 0');
-    expect(loaded, [bundledImagesAsset(0)], reason: 'shard copied once');
-
-    // A missing shard (not built) is not an error.
-    expect(await store.imageFor('11'), isNull);
+    expect(await store.imageFor('11'), isNull, reason: 'shard 1 missing');
     expect(await store.imageFor('not-a-number'), isNull);
+  });
+
+  test('image pack URL points at the release for the dataset version', () {
+    expect(
+      imagePackUrl(3).toString(),
+      'https://github.com/Tomson601/kesik-app/releases/download/'
+      'images-v$bundledDbVersion/products_pl_images_3.db',
+    );
   });
 }

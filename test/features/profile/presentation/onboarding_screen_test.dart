@@ -4,18 +4,36 @@ import 'package:kesik/core/theme/app_theme.dart';
 import 'package:kesik/features/profile/domain/user_profile.dart';
 import 'package:kesik/features/profile/presentation/onboarding_screen.dart';
 import 'package:kesik/features/profile/presentation/profile_providers.dart';
+import 'package:kesik/features/settings/presentation/image_pack_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/fake_profile_repository.dart';
 
-Future<FakeProfileRepository> pumpOnboarding(WidgetTester tester) async {
+class FakeImagePackNotifier extends ImagePackNotifier {
+  int downloads = 0;
+
+  @override
+  Future<ImagePackState> build() async =>
+      const ImagePackState(ImagePackStatus.missing);
+
+  @override
+  Future<void> download() async => downloads++;
+}
+
+Future<FakeProfileRepository> pumpOnboarding(
+  WidgetTester tester, {
+  FakeImagePackNotifier? imagePack,
+}) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   final repo = FakeProfileRepository();
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [profileRepositoryProvider.overrideWith((ref) async => repo)],
+      overrides: [
+        profileRepositoryProvider.overrideWith((ref) async => repo),
+        if (imagePack != null) imagePackProvider.overrideWith(() => imagePack),
+      ],
       child: MaterialApp(
         theme: AppTheme.light(),
         home: const OnboardingScreen(),
@@ -34,6 +52,9 @@ void main() {
 
     expect(find.text('Witaj w Kęsiku'), findsOneWidget);
     await tester.tap(find.text('Zaczynamy'));
+    await tester.pumpAndSettle();
+    // Product images: online by default.
+    await tester.tap(find.text('Dalej'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Schudnąć'));
@@ -75,6 +96,9 @@ void main() {
 
     await tester.tap(find.text('Zaczynamy'));
     await tester.pumpAndSettle();
+    // Product images: online by default.
+    await tester.tap(find.text('Dalej'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bez celu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zapisz i zaczynamy'));
@@ -82,5 +106,28 @@ void main() {
 
     expect(repo.profile!.goal, GoalType.none);
     expect(repo.profile!.goals, isNull);
+  });
+
+  testWidgets('choosing the image pack starts the download after saving', (
+    tester,
+  ) async {
+    final imagePack = FakeImagePackNotifier();
+    final repo = await pumpOnboarding(tester, imagePack: imagePack);
+
+    await tester.tap(find.text('Zaczynamy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Zdjęcia produktów'), findsOneWidget);
+    await tester.tap(find.textContaining('Pobierz pakiet'));
+    await tester.tap(find.text('Dalej'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bez celu'));
+    await tester.pumpAndSettle();
+    expect(imagePack.downloads, 0, reason: 'nothing before saving');
+
+    await tester.tap(find.text('Zapisz i zaczynamy'));
+    await tester.pumpAndSettle();
+
+    expect(repo.profile, isNotNull);
+    expect(imagePack.downloads, 1);
   });
 }
