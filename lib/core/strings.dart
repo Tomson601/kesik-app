@@ -198,4 +198,20 @@ abstract final class S {
     ActivityLevel.active => 'Trening 5–6 razy w tygodniu lub praca fizyczna',
     ActivityLevel.veryActive => 'Codzienny intensywny wysiłek',
   };
+
+  // Search
+  static const searchHint = 'Szukaj produktu lub marki';
+  static const searchTitle = 'Dodaj produkt';
+  static const recentProducts = 'Ostatnio oglądane';
+  static const searchEmptyStart =
+      'Wpisz nazwę produktu. Wyszukiwarka działa bez internetu.';
+  static const noResults =
+      'Nic nie znaleziono. Spróbuj innej nazwy albo zeskanuj kod kreskowy.';
+  static const searchError = 'Nie udało się przeszukać bazy produktów.';
+  static String per100Short(NutritionUnit unit) => '100 ${unit.symbol}';
+  static const offlineDbTitle = 'Baza offline';
+  static const offlineDbBody =
+      'Aplikacja zawiera bazę polskich produktów z Open Food Facts, dzięki '
+      'której wyszukiwanie i skanowanie działa bez internetu. Baza jest '
+      'utworem pochodnym udostępnianym na licencji ODbL.';
 }

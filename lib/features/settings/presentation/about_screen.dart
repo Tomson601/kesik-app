@@ -60,6 +60,13 @@ class AboutScreen extends StatelessWidget {
                     S.dataSourceBody,
                     style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                   ),
+                  const SizedBox(height: 16),
+                  Text(S.offlineDbTitle, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    S.offlineDbBody,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                  ),
                 ],
               ),
             ),

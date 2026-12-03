@@ -1,0 +1,222 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/format.dart';
+import '../../../core/models/product.dart';
+import '../../../core/strings.dart';
+import '../../diary/domain/meal_type.dart';
+import '../../product/presentation/product_screen.dart';
+import '../../scanner/presentation/scanner_screen.dart';
+import 'search_providers.dart';
+
+/// Offline product search (cache + bundled DB) with a shortcut to the
+/// barcode scanner.
+class SearchScreen extends ConsumerStatefulWidget {
+  const SearchScreen({super.key, this.mealType});
+
+  final MealType? mealType;
+
+  @override
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends ConsumerState<SearchScreen> {
+  final _controller = TextEditingController();
+  Timer? _debounce;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) setState(() => _query = value.trim());
+    });
+    setState(() {}); // clear button visibility
+  }
+
+  void _open(Product product) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ProductScreen(barcode: product.barcode, mealType: widget.mealType),
+      ),
+    );
+  }
+
+  void _scan() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ScannerScreen(mealType: widget.mealType),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final results = ref.watch(productSearchProvider(_query));
+    final title = widget.mealType == null
+        ? S.searchTitle
+        : '${S.searchTitle} · ${S.mealType(widget.mealType!)}';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          IconButton(
+            tooltip: S.scan,
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+            onPressed: _scan,
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: TextField(
+              controller: _controller,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: S.searchHint,
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _controller.text.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _controller.clear();
+                          _onChanged('');
+                        },
+                      ),
+              ),
+              onChanged: _onChanged,
+            ),
+          ),
+          Expanded(
+            child: switch (results) {
+              AsyncData(:final value) when value.isEmpty => _Message(
+                _query.isEmpty ? S.searchEmptyStart : S.noResults,
+              ),
+              AsyncData(:final value) => ListView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                children: [
+                  if (_query.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+                      child: Text(
+                        S.recentProducts,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < value.length; i++) ...[
+                          if (i > 0) const Divider(indent: 16, endIndent: 16),
+                          _ResultTile(
+                            product: value[i],
+                            onTap: () => _open(value[i]),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              AsyncError() => const _Message(S.searchError),
+              _ => const Center(child: CircularProgressIndicator()),
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResultTile extends StatelessWidget {
+  const _ResultTile({required this.product, required this.onTap});
+
+  final Product product;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final subtitle = [
+      if (product.brand != null) product.brand!,
+      S.per100Short(product.unit),
+    ].join(' · ');
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name ?? S.unnamedProduct,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              formatKcal(product.nutriments.kcal),
+              style: theme.textTheme.titleSmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}

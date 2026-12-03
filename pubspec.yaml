@@ -70,6 +70,7 @@ flutter:
   assets:
     - assets/brand/logo.png
     - assets/brand/mark.png
+    - assets/db/products_pl.db
 
   fonts:
     - family: Manrope

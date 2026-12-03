@@ -75,4 +75,47 @@ void main() {
     );
     expect(local.store, isEmpty);
   });
+
+  group('offline fallback (bundled database)', () {
+    const bundled = Product(barcode: '590', name: 'Mleko (offline)');
+
+    Future<Product?> finder(String code) async =>
+        code == '590' ? bundled : null;
+
+    test('used when the API is unreachable', () async {
+      final repo = ProductRepository(
+        local: FakeLocal(),
+        remote: FakeRemote(error: const NoConnectionException()),
+        offlineFallback: finder,
+      );
+      expect(await repo.getByBarcode('590'), bundled);
+    });
+
+    test('used when the API does not know the product', () async {
+      final repo = ProductRepository(
+        local: FakeLocal(),
+        remote: FakeRemote(error: const NotFoundException()),
+        offlineFallback: finder,
+      );
+      expect(await repo.getByBarcode('590'), bundled);
+    });
+
+    test('API result wins when online', () async {
+      final repo = ProductRepository(
+        local: FakeLocal(),
+        remote: FakeRemote(product: product),
+        offlineFallback: finder,
+      );
+      expect(await repo.getByBarcode('590'), product);
+    });
+
+    test('original error when the fallback has nothing', () {
+      final repo = ProductRepository(
+        local: FakeLocal(),
+        remote: FakeRemote(error: const NoConnectionException()),
+        offlineFallback: finder,
+      );
+      expect(repo.getByBarcode('111'), throwsA(isA<NoConnectionException>()));
+    });
+  });
 }

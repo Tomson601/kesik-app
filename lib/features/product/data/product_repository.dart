@@ -3,21 +3,38 @@ import '../../../core/network/network_exceptions.dart';
 import 'product_local_source.dart';
 import 'product_remote_source.dart';
 
-/// Offline-first product lookup: local cache first, then Open Food Facts.
+/// Looks a product up by barcode in an offline source.
+typedef ProductFinder = Future<Product?> Function(String barcode);
+
+/// Product lookup:
+/// 1. local cache (products the user already opened),
+/// 2. Open Food Facts API (full data incl. image and ingredients; cached),
+/// 3. bundled offline database, when the API fails (offline, error or
+///    unknown to the API).
 class ProductRepository {
-  ProductRepository({required this._local, required this._remote});
+  ProductRepository({
+    required this._local,
+    required this._remote,
+    ProductFinder? offlineFallback,
+  }) : _fallback = offlineFallback;
 
   final ProductLocalSource _local;
   final ProductRemoteSource _remote;
+  final ProductFinder? _fallback;
 
-  /// Throws a [NetworkException] when the product is not cached and cannot
-  /// be fetched.
+  /// Throws a [NetworkException] when the product is found nowhere.
   Future<Product> getByBarcode(String barcode) async {
     final cached = await _local.find(barcode);
     if (cached != null) return cached;
 
-    final product = await _remote.fetch(barcode);
-    await _local.save(product);
-    return product;
+    try {
+      final product = await _remote.fetch(barcode);
+      await _local.save(product);
+      return product;
+    } on NetworkException {
+      final offline = await _fallback?.call(barcode);
+      if (offline != null) return offline;
+      rethrow;
+    }
   }
 }

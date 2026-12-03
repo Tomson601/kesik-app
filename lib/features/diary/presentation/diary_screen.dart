@@ -10,6 +10,7 @@ import '../../../core/widgets/macro_progress.dart';
 import '../../profile/presentation/onboarding_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../scanner/presentation/scanner_screen.dart';
+import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/about_screen.dart';
 import '../domain/diary_date.dart';
 import '../domain/diary_entry.dart';
@@ -20,6 +21,12 @@ import 'week_strip.dart';
 
 class DiaryScreen extends ConsumerWidget {
   const DiaryScreen({super.key});
+
+  static void openSearch(BuildContext context, [MealType? mealType]) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => SearchScreen(mealType: mealType)),
+    );
+  }
 
   static void openScanner(BuildContext context, [MealType? mealType]) {
     Navigator.of(context).push(
@@ -67,6 +74,11 @@ class DiaryScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: S.searchTitle,
+                      icon: const Icon(Icons.search_rounded),
+                      onPressed: () => openSearch(context),
                     ),
                     PopupMenuButton<void>(
                       tooltip: S.menu,
@@ -376,7 +388,7 @@ class _MealCard extends StatelessWidget {
                 IconButton.filledTonal(
                   tooltip: S.add,
                   icon: const Icon(Icons.add_rounded),
-                  onPressed: () => DiaryScreen.openScanner(context, type),
+                  onPressed: () => DiaryScreen.openSearch(context, type),
                 ),
               ],
             ),
