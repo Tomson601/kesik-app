@@ -33,3 +33,18 @@ List<QuickPortion> quickPortionsFor(Product product) {
   }
   return portions;
 }
+
+/// Portion multiplier ("2 × slice"): half steps from 0.5 to 20.
+abstract final class PortionCount {
+  static const min = 0.5;
+  static const max = 20.0;
+  static const step = 0.5;
+
+  /// The next count up or down, clamped to [min]..[max].
+  static double next(double count, {required bool up}) {
+    // Snap to the step grid first, so odd values do not drift.
+    final snapped = (count / step).round() * step;
+    final next = up ? snapped + step : snapped - step;
+    return next.clamp(min, max);
+  }
+}

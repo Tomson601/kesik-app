@@ -3,13 +3,18 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/models/nutriments.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
+import '../../../core/models/product_source.dart';
 
 abstract interface class ProductLocalSource {
   Future<Product?> find(String barcode);
+
+  /// Saves [product]. Open Food Facts data never replaces a user product
+  /// with the same barcode.
   Future<void> save(Product product);
 }
 
-/// Product cache stored in the `products` table.
+/// Products stored in the `products` table: the API cache and the user's
+/// own products (`source = 'user'`).
 class SqfliteProductLocalSource implements ProductLocalSource {
   SqfliteProductLocalSource(this._db, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -32,10 +37,42 @@ class SqfliteProductLocalSource implements ProductLocalSource {
 
   @override
   Future<void> save(Product product) async {
-    await _db.insert(_table, {
-      ...productToRow(product),
-      'fetched_at': _clock().millisecondsSinceEpoch,
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.transaction((txn) async {
+      if (product.source == ProductSource.off) {
+        final existing = await txn.query(
+          _table,
+          columns: ['source'],
+          where: 'barcode = ?',
+          whereArgs: [product.barcode],
+          limit: 1,
+        );
+        if (existing.isNotEmpty &&
+            ProductSource.fromName(existing.single['source'] as String?) ==
+                ProductSource.user) {
+          return;
+        }
+      }
+      await txn.insert(_table, {
+        ...productToRow(product),
+        'fetched_at': _clock().millisecondsSinceEpoch,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
+
+  /// The user's own products, alphabetically.
+  Future<List<Product>> userProducts() async {
+    final rows = await _db.query(
+      _table,
+      where: 'source = ?',
+      whereArgs: [ProductSource.user.name],
+      orderBy: 'name COLLATE NOCASE',
+    );
+    return rows.map(productFromRow).toList();
+  }
+
+  /// Deletes a product row (diary entries keep their own copy of values).
+  Future<void> delete(String barcode) async {
+    await _db.delete(_table, where: 'barcode = ?', whereArgs: [barcode]);
   }
 
   static Map<String, Object?> productToRow(Product p) => {
@@ -51,6 +88,7 @@ class SqfliteProductLocalSource implements ProductLocalSource {
     'unit': p.unit.symbol,
     'package_quantity': p.packageQuantity,
     'serving_quantity': p.servingQuantity,
+    'source': p.source.name,
   };
 
   static Product productFromRow(Map<String, Object?> row) => Product(
@@ -68,5 +106,6 @@ class SqfliteProductLocalSource implements ProductLocalSource {
     unit: NutritionUnit.fromSymbol(row['unit'] as String?),
     packageQuantity: (row['package_quantity'] as num?)?.toDouble(),
     servingQuantity: (row['serving_quantity'] as num?)?.toDouble(),
+    source: ProductSource.fromName(row['source'] as String?),
   );
 }

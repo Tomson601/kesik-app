@@ -1,4 +1,5 @@
 import '../../../core/models/product.dart';
+import '../../../core/models/product_source.dart';
 import '../../../core/network/network_exceptions.dart';
 import 'product_local_source.dart';
 import 'product_remote_source.dart';
@@ -26,6 +27,8 @@ class ProductRepository {
   Future<Product> getByBarcode(String barcode) async {
     final cached = await _local.find(barcode);
     if (cached != null) return cached;
+    // Generated ids of user products are unknown anywhere else.
+    if (!isRealBarcode(barcode)) throw const NotFoundException();
 
     try {
       final product = await _remote.fetch(barcode);

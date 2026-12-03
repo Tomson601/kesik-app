@@ -39,11 +39,26 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
       widget.initialMealType ?? defaultMealTypeFor(DateTime.now());
   bool _saving = false;
 
-  double? get _amount {
+  /// How many times the amount is eaten, e.g. 2 slices.
+  double _count = 1;
+
+  /// One portion, as typed or picked.
+  double? get _baseAmount {
     final value = parseNullableDouble(_amountController.text);
-    if (value == null || value <= 0 || value > _maxAmount) return null;
+    if (value == null || value <= 0) return null;
     return value;
   }
+
+  /// What is saved: one portion × count.
+  double? get _amount {
+    final base = _baseAmount;
+    if (base == null) return null;
+    final total = base * _count;
+    return total > _maxAmount ? null : total;
+  }
+
+  void _changeCount({required bool up}) =>
+      setState(() => _count = PortionCount.next(_count, up: up));
 
   @override
   void dispose() {
@@ -100,6 +115,7 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
     final theme = Theme.of(context);
     final colors = MacroColors.of(context);
     final product = widget.product;
+    final base = _baseAmount;
     final amount = _amount;
     final portion = amount == null
         ? null
@@ -115,7 +131,7 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
             for (final p in quickPortionsFor(product))
               ChoiceChip(
                 label: Text(_portionLabel(p)),
-                selected: amount == p.amount,
+                selected: base == p.amount,
                 onSelected: (_) => _setAmount(p.amount),
               ),
           ],
@@ -131,10 +147,56 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
           decoration: InputDecoration(
             labelText: S.amountLabel(product.unit),
             suffixText: product.unit.symbol,
-            errorText: amount == null ? S.invalidAmount : null,
+            errorText: base == null
+                ? S.invalidAmount
+                : amount == null
+                ? S.amountTooLarge(formatAmount(_maxAmount, product.unit))
+                : null,
           ),
           onChanged: (_) => setState(() {}),
         ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Text(S.portionCount, style: theme.textTheme.titleSmall),
+            ),
+            IconButton.filledTonal(
+              tooltip: S.less,
+              icon: const Icon(Icons.remove_rounded),
+              onPressed: _count > PortionCount.min
+                  ? () => _changeCount(up: false)
+                  : null,
+            ),
+            SizedBox(
+              width: 56,
+              child: Text(
+                '× ${formatNumber(_count)}',
+                key: const ValueKey('portion-count'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            IconButton.filledTonal(
+              tooltip: S.more,
+              icon: const Icon(Icons.add_rounded),
+              onPressed: _count < PortionCount.max
+                  ? () => _changeCount(up: true)
+                  : null,
+            ),
+          ],
+        ),
+        if (_count != 1 && base != null && amount != null)
+          Text(
+            S.totalAmount(
+              formatNumber(_count),
+              formatAmount(base, product.unit),
+              formatAmount(amount, product.unit),
+            ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         const SizedBox(height: 16),
         Text(S.meal, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),

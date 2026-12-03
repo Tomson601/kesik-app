@@ -67,6 +67,11 @@ const List<List<String>> migrations = [
     )
     ''',
   ],
+  // v4: user products (own entries and corrections of API data).
+  [
+    "ALTER TABLE products ADD COLUMN source TEXT NOT NULL DEFAULT 'off'",
+    'CREATE INDEX idx_products_source ON products(source)',
+  ],
 ];
 
 int get schemaVersion => migrations.length;

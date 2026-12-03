@@ -76,6 +76,16 @@ void main() {
     expect(local.store, isEmpty);
   });
 
+  test('generated user ids never reach the API', () async {
+    final remote = FakeRemote(product: product);
+    final repo = ProductRepository(local: FakeLocal(), remote: remote);
+    await expectLater(
+      repo.getByBarcode('u123'),
+      throwsA(isA<NotFoundException>()),
+    );
+    expect(remote.calls, 0);
+  });
+
   group('offline fallback (bundled database)', () {
     const bundled = Product(barcode: '590', name: 'Mleko (offline)');
 

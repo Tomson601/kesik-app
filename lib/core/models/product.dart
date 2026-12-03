@@ -1,6 +1,7 @@
 import 'json_utils.dart';
 import 'nutriments.dart';
 import 'nutrition_unit.dart';
+import 'product_source.dart';
 
 /// A food product. [nutriments] are always per 100 [unit] (100 g / 100 ml).
 class Product {
@@ -14,6 +15,7 @@ class Product {
     this.unit = NutritionUnit.grams,
     this.packageQuantity,
     this.servingQuantity,
+    this.source = ProductSource.off,
   });
 
   final String barcode;
@@ -30,6 +32,10 @@ class Product {
   /// One serving in [unit], as declared by the producer.
   final double? servingQuantity;
 
+  final ProductSource source;
+
+  bool get isUserProduct => source == ProductSource.user;
+
   factory Product.fromJson(Map<String, dynamic> json) => Product(
     barcode: json['barcode'] as String,
     name: parseNullableString(json['name']),
@@ -42,6 +48,7 @@ class Product {
     unit: NutritionUnit.fromSymbol(json['unit'] as String?),
     packageQuantity: parseNullableDouble(json['packageQuantity']),
     servingQuantity: parseNullableDouble(json['servingQuantity']),
+    source: ProductSource.fromName(json['source'] as String?),
   );
 
   Map<String, dynamic> toJson() => {
@@ -54,6 +61,7 @@ class Product {
     'unit': unit.symbol,
     'packageQuantity': packageQuantity,
     'servingQuantity': servingQuantity,
+    'source': source.name,
   };
 
   Product copyWith({
@@ -66,6 +74,7 @@ class Product {
     NutritionUnit? unit,
     double? packageQuantity,
     double? servingQuantity,
+    ProductSource? source,
   }) => Product(
     barcode: barcode ?? this.barcode,
     name: name ?? this.name,
@@ -76,6 +85,7 @@ class Product {
     unit: unit ?? this.unit,
     packageQuantity: packageQuantity ?? this.packageQuantity,
     servingQuantity: servingQuantity ?? this.servingQuantity,
+    source: source ?? this.source,
   );
 
   @override
@@ -89,7 +99,8 @@ class Product {
       other.nutriments == nutriments &&
       other.unit == unit &&
       other.packageQuantity == packageQuantity &&
-      other.servingQuantity == servingQuantity;
+      other.servingQuantity == servingQuantity &&
+      other.source == source;
 
   @override
   int get hashCode => Object.hash(
@@ -102,6 +113,7 @@ class Product {
     unit,
     packageQuantity,
     servingQuantity,
+    source,
   );
 
   @override

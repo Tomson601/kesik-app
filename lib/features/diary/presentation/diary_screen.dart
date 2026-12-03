@@ -7,6 +7,7 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/calorie_ring.dart';
 import '../../../core/widgets/macro_progress.dart';
+import '../../product/presentation/my_products_screen.dart';
 import '../../product/presentation/product_image.dart';
 import '../../profile/presentation/onboarding_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
@@ -92,6 +93,14 @@ class DiaryScreen extends ConsumerWidget {
                               builder: (_) => OnboardingScreen(
                                 initial: ref.read(profileProvider).value,
                               ),
+                            ),
+                          ),
+                        ),
+                        PopupMenuItem(
+                          child: const Text(S.myProducts),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const MyProductsScreen(),
                             ),
                           ),
                         ),

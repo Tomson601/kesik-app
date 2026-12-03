@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
 import '../../../core/models/product.dart';
+import '../../../core/models/product_source.dart';
 import '../../../core/network/network_exceptions.dart';
 import '../../../core/strings.dart';
 import '../../../core/widgets/macro_donut.dart';
 import '../../diary/domain/meal_type.dart';
 import '../../diary/presentation/add_to_diary_form.dart';
 import 'nutriments_table.dart';
+import 'product_form_screen.dart';
 import 'product_image.dart';
 import 'product_providers.dart';
 
@@ -23,15 +25,46 @@ class ProductScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final product = ref.watch(productProvider(barcode));
+    final loaded = product.value;
     return Scaffold(
-      appBar: AppBar(title: const Text(S.productTitle)),
+      appBar: AppBar(
+        title: const Text(S.productTitle),
+        actions: [
+          if (loaded != null)
+            IconButton(
+              tooltip: loaded.isUserProduct ? S.edit : S.correctData,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _edit(context, loaded),
+            ),
+        ],
+      ),
       body: product.when(
         data: (p) => _ProductDetails(product: p, mealType: mealType),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _ProductError(
           error: error,
           onRetry: () => ref.invalidate(productProvider(barcode)),
+          onAddManually: () => _addManually(context),
         ),
+      ),
+    );
+  }
+
+  Future<void> _edit(BuildContext context, Product product) async {
+    final result = await Navigator.of(context).push<Object?>(
+      MaterialPageRoute(builder: (_) => ProductFormScreen(initial: product)),
+    );
+    if (result == ProductFormScreen.deleted && context.mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  /// The saved product has this barcode, so the screen reloads with it.
+  void _addManually(BuildContext context) {
+    Navigator.of(context).push<Object?>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ProductFormScreen(barcode: isRealBarcode(barcode) ? barcode : null),
       ),
     );
   }
@@ -123,7 +156,10 @@ class _Header extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  _Tag(Icons.qr_code_2_rounded, product.barcode),
+                  if (product.isUserProduct)
+                    const _Tag(Icons.person_outline_rounded, S.ownBadge),
+                  if (isRealBarcode(product.barcode))
+                    _Tag(Icons.qr_code_2_rounded, product.barcode),
                   if (product.packageQuantity != null)
                     _Tag(
                       Icons.inventory_2_outlined,
@@ -226,10 +262,15 @@ class _SectionCard extends StatelessWidget {
 }
 
 class _ProductError extends StatelessWidget {
-  const _ProductError({required this.error, required this.onRetry});
+  const _ProductError({
+    required this.error,
+    required this.onRetry,
+    required this.onAddManually,
+  });
 
   final Object error;
   final VoidCallback onRetry;
+  final VoidCallback onAddManually;
 
   @override
   Widget build(BuildContext context) {
@@ -276,11 +317,8 @@ class _ProductError extends StatelessWidget {
               FilledButton(onPressed: onRetry, child: const Text(S.retry)),
               const SizedBox(height: 8),
             ],
-            // Phase 2: manual product entry.
             OutlinedButton(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text(S.manualAddComingSoon)),
-              ),
+              onPressed: onAddManually,
               child: const Text(S.addManually),
             ),
           ],

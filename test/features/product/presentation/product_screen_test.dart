@@ -53,12 +53,35 @@ void main() {
     await tester.tap(find.text('Opakowanie · 500 ml'));
     await tester.pumpAndSettle();
     expect(find.text('Dodaj · 210 kcal'), findsOneWidget);
+
+    // 2 cans.
+    await tester.ensureVisible(find.byTooltip('Więcej'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Więcej'));
+    await tester.tap(find.byTooltip('Więcej'));
+    await tester.pumpAndSettle();
+    expect(find.text('× 2'), findsOneWidget);
+    expect(find.text('2 × 500 ml = 1000 ml'), findsOneWidget);
+    expect(find.text('Dodaj · 420 kcal'), findsOneWidget);
+    expect(
+      tester.widget<ChoiceChip>(find.byType(ChoiceChip).at(1)).selected,
+      isTrue,
+      reason: 'the package chip stays selected',
+    );
   });
 
   testWidgets('offline error offers retry and manual add', (tester) async {
     await pumpProduct(tester, () async => throw const NoConnectionException());
 
     expect(find.text('Spróbuj ponownie'), findsOneWidget);
-    expect(find.text('Dodaj produkt ręcznie'), findsOneWidget);
+    await tester.tap(find.text('Dodaj produkt ręcznie'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nowy produkt'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextField, '590'),
+      findsOneWidget,
+      reason: 'barcode is pre-filled',
+    );
   });
 }

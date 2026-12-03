@@ -7,6 +7,7 @@ import '../../../core/format.dart';
 import '../../../core/models/product.dart';
 import '../../../core/strings.dart';
 import '../../diary/domain/meal_type.dart';
+import '../../product/presentation/product_form_screen.dart';
 import '../../product/presentation/product_image.dart';
 import '../../product/presentation/product_screen.dart';
 import '../../scanner/presentation/scanner_screen.dart';
@@ -50,6 +51,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ProductScreen(barcode: product.barcode, mealType: widget.mealType),
       ),
     );
+  }
+
+  Future<void> _addOwn() async {
+    final navigator = Navigator.of(context);
+    final result = await navigator.push<Object?>(
+      MaterialPageRoute(builder: (_) => const ProductFormScreen()),
+    );
+    if (result is Product && mounted) _open(result);
   }
 
   void _scan() {
@@ -107,6 +116,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: switch (results) {
               AsyncData(:final value) when value.isEmpty => _Message(
                 _query.isEmpty ? S.searchEmptyStart : S.noResults,
+                action: OutlinedButton.icon(
+                  onPressed: _addOwn,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(S.addOwnProduct),
+                ),
               ),
               AsyncData(:final value) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -133,6 +147,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: _addOwn,
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text(S.addOwnProduct),
+                    ),
+                  ),
                 ],
               ),
               AsyncError() => const _Message(S.searchError),
@@ -155,6 +177,7 @@ class _ResultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final subtitle = [
+      if (product.isUserProduct) S.ownBadge,
       if (product.brand != null) product.brand!,
       S.per100Short(product.unit),
     ].join(' · ');
@@ -202,9 +225,10 @@ class _ResultTile extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message(this.text);
+  const _Message(this.text, {this.action});
 
   final String text;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -212,12 +236,18 @@ class _Message extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (action != null) ...[const SizedBox(height: 16), action!],
+          ],
         ),
       ),
     );

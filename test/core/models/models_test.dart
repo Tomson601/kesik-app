@@ -3,6 +3,7 @@ import 'package:kesik/core/models/json_utils.dart';
 import 'package:kesik/core/models/nutriments.dart';
 import 'package:kesik/core/models/nutrition_unit.dart';
 import 'package:kesik/core/models/product.dart';
+import 'package:kesik/core/models/product_source.dart';
 
 void main() {
   group('parseNullableDouble', () {
@@ -43,6 +44,21 @@ void main() {
       expect(p.nutriments.kcal, 100);
       expect(p.nutriments.protein, isNull);
       expect(p.name, isNull);
+    });
+
+    test('source survives JSON and defaults to Open Food Facts', () {
+      final own = product.copyWith(source: ProductSource.user);
+      expect(Product.fromJson(own.toJson()).source, ProductSource.user);
+      expect(Product.fromJson({'barcode': '1'}).source, ProductSource.off);
+      expect(own.isUserProduct, isTrue);
+      expect(own == product, isFalse);
+    });
+
+    test('generated ids are not barcodes', () {
+      final id = newUserProductId(DateTime(2026, 12, 3));
+      expect(id, startsWith('u'));
+      expect(isRealBarcode(id), isFalse);
+      expect(isRealBarcode('5900000000001'), isTrue);
     });
 
     test('copyWith replaces only given fields', () {

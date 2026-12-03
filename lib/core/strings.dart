@@ -1,4 +1,5 @@
 import '../features/diary/domain/meal_type.dart';
+import '../features/product/domain/product_draft.dart';
 import '../features/profile/domain/user_profile.dart';
 import 'models/nutrition_unit.dart';
 
@@ -12,6 +13,8 @@ abstract final class S {
   static const cancel = 'Anuluj';
   static const ok = 'OK';
   static const genericError = 'Coś poszło nie tak.';
+  static const edit = 'Edytuj';
+  static const delete = 'Usuń';
 
   // Diary
   static const today = 'Dziś';
@@ -86,19 +89,69 @@ abstract final class S {
   static const productNotFound =
       'Nie znaleziono produktu w bazie Open Food Facts.';
   static const addManually = 'Dodaj produkt ręcznie';
-  static const manualAddComingSoon =
-      'Ręczne dodawanie produktów pojawi się wkrótce.';
+
+  // User products
+  static const myProducts = 'Moje produkty';
+  static const myProductsEmpty =
+      'Nie masz jeszcze własnych produktów. Dodaj produkt, którego nie ma w '
+      'bazie, albo popraw dane istniejącego.';
+  static const addOwnProduct = 'Dodaj własny produkt';
+  static const ownBadge = 'Własny';
+  static const newProduct = 'Nowy produkt';
+  static const editProduct = 'Edytuj produkt';
+  static const correctData = 'Popraw dane';
+  static const correctionNote =
+      'Zapiszesz własną wersję produktu. Dane z Open Food Facts nie nadpiszą '
+      'Twoich zmian.';
+  static const productNameField = 'Nazwa';
+  static const brandField = 'Marka (opcjonalnie)';
+  static const barcodeField = 'Kod kreskowy (opcjonalnie)';
+  static const unitField = 'Jednostka';
+  static const kcalField = 'Energia (kcal)';
+  static const proteinField = 'Białko (g)';
+  static const fatField = 'Tłuszcze (g)';
+  static const carbsField = 'Węglowodany (g)';
+  static const emptyMeansNoData = 'Puste pole oznacza „brak danych”.';
+  static const portionsSection = 'Porcja i opakowanie (opcjonalnie)';
+  static String servingField(NutritionUnit unit) => 'Porcja (${unit.symbol})';
+  static String packageField(NutritionUnit unit) =>
+      'Opakowanie (${unit.symbol})';
+  static String unitName(NutritionUnit unit) => switch (unit) {
+    NutritionUnit.grams => 'Gramy (g)',
+    NutritionUnit.milliliters => 'Mililitry (ml)',
+  };
+  static const productSaved = 'Zapisano produkt';
+  static const productDeleted = 'Usunięto produkt';
+  static const deleteProduct = 'Usuń produkt';
+  static String deleteProductConfirm(String name) =>
+      'Usunąć „$name”? Wpisy w dzienniku zostaną bez zmian.';
+
+  static String fieldError(ProductFieldError error, {num? max}) =>
+      switch (error) {
+        ProductFieldError.required => 'To pole jest wymagane.',
+        ProductFieldError.invalidBarcode => invalidBarcode,
+        ProductFieldError.notANumber => 'Podaj liczbę.',
+        ProductFieldError.outOfRange => 'Podaj wartość od 0 do $max.',
+        ProductFieldError.macrosOver100 =>
+          'Suma makroskładników przekracza 100 g.',
+      };
 
   // Add to diary
   static const addToDiary = 'Dodaj do dziennika';
   static String amountLabel(NutritionUnit unit) => 'Ilość (${unit.symbol})';
   static const meal = 'Posiłek';
   static const invalidAmount = 'Podaj ilość większą od 0.';
+  static String amountTooLarge(String max) => 'Maksymalnie $max na wpis.';
   static const portionPreview = 'W tej porcji';
   static const quickServing = 'Porcja';
   static const quickPackage = 'Opakowanie';
   static String addToDiaryKcal(String kcal) => 'Dodaj · $kcal';
   static const addedToDiary = 'Dodano do dziennika';
+  static const portionCount = 'Liczba porcji';
+  static const less = 'Mniej';
+  static const more = 'Więcej';
+  static String totalAmount(String count, String amount, String total) =>
+      '$count × $amount = $total';
 
   // About
   static const about = 'O aplikacji';

@@ -63,4 +63,38 @@ void main() {
       'fetched_at': 0,
     });
   });
+
+  test(
+    'v3 cache upgrades to v4 with products marked as Open Food Facts',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('kesik_migration_v4');
+      addTearDown(() => dir.delete(recursive: true));
+      final path = p.join(dir.path, 'kesik.db');
+      final factory = databaseFactoryFfiNoIsolate;
+
+      final v3 = await factory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 3,
+          onCreate: (db, _) async {
+            for (final statement in migrations.take(3).expand((m) => m)) {
+              await db.execute(statement);
+            }
+          },
+        ),
+      );
+      await v3.insert('products', {
+        'barcode': '590',
+        'name': 'Cached',
+        'fetched_at': 0,
+      });
+      await v3.close();
+
+      final db = await openAppDatabase(factory: factory, path: path);
+      addTearDown(db.close);
+      final rows = await db.query('products');
+      expect(rows.single['name'], 'Cached', reason: 'cache is kept');
+      expect(rows.single['source'], 'off');
+    },
+  );
 }

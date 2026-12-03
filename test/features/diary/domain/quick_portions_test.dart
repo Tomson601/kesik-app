@@ -42,4 +42,12 @@ void main() {
       [const QuickPortion(QuickPortionKind.hundred, 100)],
     );
   });
+
+  test('portion count moves in half steps within limits', () {
+    expect(PortionCount.next(1, up: true), 1.5);
+    expect(PortionCount.next(1, up: false), 0.5);
+    expect(PortionCount.next(0.5, up: false), 0.5);
+    expect(PortionCount.next(20, up: true), 20);
+    expect(PortionCount.next(1.3, up: true), 2.0, reason: 'snaps to grid');
+  });
 }
