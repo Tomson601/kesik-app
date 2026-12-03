@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/strings.dart';
-import '../data/label_text_recognizer.dart';
+import '../../../core/widgets/pick_photo.dart';
 import '../domain/nutrition_label_parser.dart';
 import 'label_ocr_providers.dart';
 
@@ -13,50 +13,12 @@ Future<LabelNutrition?> scanNutritionLabel(
   BuildContext context,
   WidgetRef ref,
 ) async {
-  final source = await showModalBottomSheet<LabelImageSource>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(S.scanLabelHint, textAlign: TextAlign.center),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text(S.takePhoto),
-            onTap: () => Navigator.of(context).pop(LabelImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text(S.chooseFromGallery),
-            onTap: () => Navigator.of(context).pop(LabelImageSource.gallery),
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    ),
-  );
-  if (source == null || !context.mounted) return null;
+  final path = await pickPhoto(context, ref, hint: S.scanLabelHint);
+  if (path == null || !context.mounted) return null;
 
   final messenger = ScaffoldMessenger.of(context);
   void tell(String message) =>
       messenger.showSnackBar(SnackBar(content: Text(message)));
-
-  final String? path;
-  try {
-    path = await ref.read(labelImagePickerProvider).pick(source);
-  } on CameraAccessDenied {
-    tell(S.labelCameraDenied);
-    return null;
-  } catch (e) {
-    debugPrint('Image pick failed: $e');
-    tell(S.labelError);
-    return null;
-  }
-  if (path == null || !context.mounted) return null;
 
   final navigator = Navigator.of(context);
   showDialog<void>(

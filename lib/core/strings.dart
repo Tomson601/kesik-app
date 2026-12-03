@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+
+import '../features/catalog/domain/generic_food.dart';
 import '../features/diary/domain/meal_type.dart';
 import '../features/product/domain/product_draft.dart';
 import '../features/profile/domain/user_profile.dart';
@@ -148,10 +151,18 @@ abstract final class S {
   static String labelFilled(int n) =>
       'Uzupełniono $n z 4 wartości. Sprawdź je przed zapisem.';
   static const fromLabel = 'Z etykiety, sprawdź';
-  static const labelCameraDenied =
+  static const cameraDenied =
       'Brak dostępu do aparatu. Zezwól na niego w ustawieniach telefonu albo '
       'wybierz zdjęcie z galerii.';
   static const labelError = 'Nie udało się odczytać zdjęcia.';
+  static const photoError = 'Nie udało się wczytać zdjęcia.';
+
+  // Photos of own products and dishes
+  static const photo = 'Zdjęcie';
+  static const photoHint = 'Dodaj zdjęcie produktu albo dania.';
+  static const addPhoto = 'Dodaj zdjęcie';
+  static const changePhoto = 'Zmień';
+  static const removePhoto = 'Usuń';
 
   // Recipes
   static const myRecipes = 'Moje dania';
@@ -213,6 +224,141 @@ abstract final class S {
   static const more = 'Więcej';
   static String totalAmount(String count, String amount, String total) =>
       '$count × $amount = $total';
+
+  // Catalog (generic foods and dishes)
+  static const catalog = 'Katalog potraw';
+  static const catalogHint = 'Dania, zupy, owoce, fast food i więcej';
+  static const allCategories = 'Wszystko';
+  static String foodCategory(FoodCategory c) => switch (c) {
+    FoodCategory.mains => 'Dania główne',
+    FoodCategory.soups => 'Zupy',
+    FoodCategory.sides => 'Dodatki',
+    FoodCategory.salads => 'Sałatki',
+    FoodCategory.breakfast => 'Śniadania',
+    FoodCategory.desserts => 'Desery',
+    FoodCategory.fastFood => 'Fast food',
+    FoodCategory.baked => 'Pieczywo',
+    FoodCategory.fruit => 'Owoce',
+    FoodCategory.vegetables => 'Warzywa i strączki',
+    FoodCategory.meatFish => 'Mięso i ryby',
+    FoodCategory.dairy => 'Nabiał',
+    FoodCategory.grains => 'Zboża',
+    FoodCategory.extras => 'Dodatki do potraw',
+  };
+  static String portionOf(String amount) => 'porcja $amount';
+  static const genericBadge = 'Katalog';
+
+  // Dish recognition
+  static const dishRecognition = 'Rozpoznawanie dania';
+  static const dishPhoto = 'Zdjęcie dania';
+  static const dishPhotoHint =
+      'Zrób zdjęcie talerza z góry, w dobrym świetle. Kęsik zaproponuje danie, '
+      'a gramaturę potwierdzisz sam.';
+  static const dishRecognizing = 'Rozpoznaję danie…';
+  static const dishSuggestions = 'Co to jest?';
+  static const dishUncertain =
+      'Nie jestem pewien. Wybierz właściwe danie albo wyszukaj je.';
+  static const dishNotRecognized = 'Nie rozpoznano dania';
+  static const dishNotRecognizedBody =
+      'Spróbuj zrobić zdjęcie z bliska albo wyszukaj danie ręcznie.';
+  static String dishUnknownToCatalog(String label) =>
+      'Model widzi „$label”, ale nie ma tego dania w katalogu. Wyszukaj je '
+      'ręcznie.';
+  static const dishRecognitionError = 'Nie udało się rozpoznać zdjęcia.';
+  static const dishSearchInstead = 'Żadne z tych, wyszukam';
+  static const dishOtherPhoto = 'Inne zdjęcie';
+  static const dishRecognitionNote =
+      'Rozpoznawanie działa na telefonie, bez internetu. Wartości są '
+      'przybliżone (USDA), sprawdź gramaturę przed zapisem.';
+
+  // Planner
+  static const planner = 'Plan posiłków';
+  static const addToPlan = 'Dodaj do planu';
+  static const planForDay = 'Zaplanuj na dzień';
+  static String addToPlanKcal(String day, String kcal) =>
+      'Do planu · $day · $kcal';
+  static String plannedFor(String day) => 'Zaplanowano na $day';
+  static String shortDate(DateTime d) => DateFormat('d MMM', 'pl_PL').format(d);
+  static String longDate(DateTime d) =>
+      DateFormat('EEEE, d MMMM', 'pl_PL').format(d);
+  static const previousMonth = 'Poprzedni miesiąc';
+  static const nextMonth = 'Następny miesiąc';
+  static const nothingPlanned = 'Nic nie zaplanowano';
+  static String planKcalOfGoal(String kcal, String goal) =>
+      'Zaplanowano $kcal z $goal kcal';
+  static const moveToDiary = 'Przenieś do dziennika';
+  static const moveAllToDiary = 'Przenieś cały dzień do dziennika';
+  static const movedToDiary = 'Przeniesiono do dziennika';
+  static const clearDay = 'Wyczyść plan dnia';
+  static const autoPlan = 'Zaplanuj automatycznie';
+  static const autoPlanBody =
+      'Kęsik ułoży posiłki pod Twój dzienny cel kcal i makro z katalogu potraw '
+      'i Twoich dań. Działa bez internetu.';
+  static const useMyRecipes = 'Uwzględnij moje dania';
+  static const skipPlannedDays = 'Pomiń dni, które mają już plan';
+  static const autoPlanGenerate = 'Ułóż plan';
+  static const autoPlanAgain = 'Losuj ponownie';
+  static const autoPlanNothing = 'Wszystkie wybrane dni mają już plan.';
+  static const autoPlanSaved = 'Zapisano plan';
+  static const autoPlanNote =
+      'Plan to propozycja: wartości są przybliżone, porcje możesz zmienić.';
+  static String monthTitle(DateTime d) {
+    final text = DateFormat('LLLL yyyy', 'pl_PL').format(d);
+    return text[0].toUpperCase() + text.substring(1);
+  }
+
+  // Reminders
+  static const reminders = 'Powiadomienia';
+  static const remindersHint =
+      'Przypomnienia o posiłkach, planie na jutro i ważeniu.';
+  static String remindersOn(int count) => switch (count) {
+    1 => 'Włączone: 1 rodzaj',
+    _ => 'Włączone: $count rodzaje',
+  };
+  static const mealReminders = 'Przypomnienia o posiłkach';
+  static const mealRemindersHint =
+      'Z zaplanowanymi daniami, jeśli są. Bez przypomnienia, gdy posiłek '
+      'jest już w dzienniku.';
+  static const planReminder = 'Zaplanuj jutro';
+  static const planReminderHint =
+      'Wieczorem, tylko gdy na jutro nie ma jeszcze planu.';
+  static const weighInReminder = 'Cotygodniowe ważenie';
+  static const weighInDay = 'Dzień';
+  static const reminderTime = 'Godzina';
+  static String weekdayName(int weekday) => const [
+    'Poniedziałek',
+    'Wtorek',
+    'Środa',
+    'Czwartek',
+    'Piątek',
+    'Sobota',
+    'Niedziela',
+  ][weekday - 1];
+  static String clockTime(int minutes) =>
+      '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
+  static const notificationsDenied =
+      'Brak zgody na powiadomienia. Możesz ją włączyć w ustawieniach '
+      'telefonu.';
+  static const remindersNote =
+      'Powiadomienia mogą przyjść z kilkuminutowym opóźnieniem (oszczędzanie '
+      'baterii). Jeśli nie przychodzą, sprawdź ustawienia baterii dla Kęsika.';
+  static String mealReminderTitle(MealType meal) => switch (meal) {
+    MealType.breakfast => 'Pora na śniadanie',
+    MealType.lunch => 'Pora na obiad',
+    MealType.dinner => 'Pora na kolację',
+    MealType.snack => 'Pora na przekąskę',
+  };
+  static const mealReminderBody = 'Nie zapomnij zapisać posiłku w Kęsiku.';
+  static String mealReminderPlanned(String names, String kcal) =>
+      'W planie: $names ($kcal)';
+  static const planReminderTitle = 'Plan na jutro';
+  static const planReminderBody =
+      'Na jutro nie masz jeszcze planu posiłków. Ułóż go w minutę.';
+  static const weighInReminderTitle = 'Czas na ważenie';
+  static const weighInReminderBody =
+      'Zważ się rano, na czczo, i zapisz wagę w Kęsiku.';
+  static const reminderChannel = 'Przypomnienia';
+  static const reminderChannelDescription = 'Posiłki, plan na jutro i ważenie';
 
   // Settings
   static const settings = 'Ustawienia';
@@ -430,6 +576,16 @@ abstract final class S {
       'której wyszukiwanie i skanowanie działa bez internetu. Baza jest '
       'utworem pochodnym udostępnianym na licencji ODbL. Zdjęcia produktów '
       'pochodzą z Open Food Facts i są udostępniane na licencji CC BY-SA 3.0.';
+  static const catalogSourceTitle = 'Katalog potraw';
+  static const catalogSourceBody =
+      'Wartości odżywcze potraw i produktów ogólnych: USDA FoodData Central '
+      '(FNDDS, SR Legacy), domena publiczna. Fast food: tabele wartości '
+      'odżywczych McDonald’s Polska i KFC Polska; wartości przybliżone, '
+      'receptury mogą się zmieniać.';
+  static const recognitionSourceTitle = 'Rozpoznawanie dań';
+  static const recognitionSourceBody =
+      'Model AIY Vision Classifier Food V1 (Google), licencja Apache 2.0. '
+      'Zdjęcie jest analizowane tylko w telefonie.';
   static const inflectionTitle = 'Odmiana słów';
   static const inflectionBody =
       'Wyszukiwarka rozpoznaje odmianę wyrazów dzięki słownikowi PoliMorf '

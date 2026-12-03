@@ -113,6 +113,31 @@ const List<List<String>> migrations = [
     )
     ''',
   ],
+  // v8: meal plan, same shape as the diary (per-100 values copied in).
+  [
+    '''
+    CREATE TABLE meal_plan (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      barcode TEXT,
+      product_name TEXT NOT NULL,
+      amount REAL NOT NULL,
+      unit TEXT NOT NULL DEFAULT 'g',
+      meal_type TEXT NOT NULL,
+      date TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      kcal_100 REAL,
+      protein_100 REAL,
+      fat_100 REAL,
+      carbs_100 REAL
+    )
+    ''',
+    'CREATE INDEX idx_meal_plan_date ON meal_plan(date)',
+  ],
+  // v9: photos of user products and recipes (file path in app storage).
+  [
+    'ALTER TABLE products ADD COLUMN photo_path TEXT',
+    'ALTER TABLE recipes ADD COLUMN photo_path TEXT',
+  ],
 ];
 
 int get schemaVersion => migrations.length;

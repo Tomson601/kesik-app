@@ -44,6 +44,12 @@ dependencies:
   cached_network_image: ^4.1.1
   google_mlkit_text_recognition: ^1.0.3
   image_picker: ^1.2.4
+  tflite_flutter: ^0.12.1
+  image: ^4.13.1
+  path_provider: ^2.1.6
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +80,8 @@ flutter:
     - assets/brand/logo.png
     - assets/brand/mark.png
     - assets/db/products_pl.db
+    - assets/db/generic_foods.json
+    - assets/models/
     # Product images are not bundled: they are an optional download from
     # GitHub Releases (see lib/features/settings/data/image_pack_downloader.dart).
 

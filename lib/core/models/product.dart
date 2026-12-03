@@ -16,6 +16,7 @@ class Product {
     this.packageQuantity,
     this.servingQuantity,
     this.source = ProductSource.off,
+    this.photoPath,
   });
 
   final String barcode;
@@ -34,6 +35,10 @@ class Product {
 
   final ProductSource source;
 
+  /// The user's own photo (file in app storage), for user products and
+  /// recipes.
+  final String? photoPath;
+
   bool get isUserProduct => source == ProductSource.user;
 
   bool get isRecipe => source == ProductSource.recipe;
@@ -51,6 +56,7 @@ class Product {
     packageQuantity: parseNullableDouble(json['packageQuantity']),
     servingQuantity: parseNullableDouble(json['servingQuantity']),
     source: ProductSource.fromName(json['source'] as String?),
+    photoPath: parseNullableString(json['photoPath']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -64,6 +70,7 @@ class Product {
     'packageQuantity': packageQuantity,
     'servingQuantity': servingQuantity,
     'source': source.name,
+    'photoPath': photoPath,
   };
 
   Product copyWith({
@@ -77,6 +84,8 @@ class Product {
     double? packageQuantity,
     double? servingQuantity,
     ProductSource? source,
+    String? photoPath,
+    bool clearPhoto = false,
   }) => Product(
     barcode: barcode ?? this.barcode,
     name: name ?? this.name,
@@ -88,6 +97,7 @@ class Product {
     packageQuantity: packageQuantity ?? this.packageQuantity,
     servingQuantity: servingQuantity ?? this.servingQuantity,
     source: source ?? this.source,
+    photoPath: clearPhoto ? null : photoPath ?? this.photoPath,
   );
 
   @override
@@ -102,7 +112,8 @@ class Product {
       other.unit == unit &&
       other.packageQuantity == packageQuantity &&
       other.servingQuantity == servingQuantity &&
-      other.source == source;
+      other.source == source &&
+      other.photoPath == photoPath;
 
   @override
   int get hashCode => Object.hash(
@@ -116,6 +127,7 @@ class Product {
     packageQuantity,
     servingQuantity,
     source,
+    photoPath,
   );
 
   @override

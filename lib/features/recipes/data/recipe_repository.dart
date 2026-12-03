@@ -52,6 +52,7 @@ class RecipeRepository {
         'name': recipe.name,
         'cooked_weight': recipe.cookedWeight,
         'servings': recipe.servings,
+        'photo_path': recipe.photoPath,
         'updated_at': now,
       }, conflictAlgorithm: ConflictAlgorithm.replace);
       await txn.delete(
@@ -88,6 +89,7 @@ class RecipeRepository {
         items: items,
         cookedWeight: (row['cooked_weight'] as num?)?.toDouble(),
         servings: (row['servings'] as num?)?.toDouble(),
+        photoPath: row['photo_path'] as String?,
       );
 
   static Map<String, Object?> _itemToRow(

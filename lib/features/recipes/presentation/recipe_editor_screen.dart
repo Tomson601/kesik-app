@@ -8,7 +8,9 @@ import '../../../core/models/nutriments.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
 import '../../../core/models/product_source.dart';
+import '../../../core/photos/photo_store.dart';
 import '../../../core/strings.dart';
+import '../../../core/widgets/photo_field.dart';
 import '../../diary/domain/nutrition_calc.dart';
 import '../../diary/domain/quick_portions.dart';
 import '../../product/domain/product_draft.dart';
@@ -40,6 +42,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     text: _numberText(widget.initial?.servings),
   );
   late final List<RecipeItem> _items = [...?widget.initial?.items];
+  late String? _photoPath = widget.initial?.photoPath;
 
   bool _submitted = false;
   bool _saving = false;
@@ -60,6 +63,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     items: List.unmodifiable(_items),
     cookedWeight: _optional(_cookedWeight.text, RecipeLimits.weight).$1,
     servings: _optional(_servings.text, RecipeLimits.servings).$1,
+    photoPath: _photoPath,
   );
 
   bool get _cookedWeightValid =>
@@ -115,6 +119,10 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     final recipe = _recipe;
     try {
       await ref.read(recipeControllerProvider).save(recipe);
+      final oldPhoto = widget.initial?.photoPath;
+      if (oldPhoto != _photoPath) {
+        await ref.read(photoStoreProvider).delete(oldPhoto);
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text(S.recipeSaved)));
@@ -131,6 +139,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     final recipe = widget.initial!;
     if (!await confirmDeleteRecipe(context, recipe) || !mounted) return;
     await ref.read(recipeControllerProvider).delete(recipe.id);
+    await ref.read(photoStoreProvider).delete(recipe.photoPath);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text(S.recipeDeleted)));
@@ -164,6 +173,11 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
           children: [
             _Section(
               children: [
+                PhotoField(
+                  path: _photoPath,
+                  onChanged: (path) => setState(() => _photoPath = path),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _name,
                   textCapitalization: TextCapitalization.sentences,

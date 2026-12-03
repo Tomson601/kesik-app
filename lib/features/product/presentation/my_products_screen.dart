@@ -70,6 +70,7 @@ class MyProductsScreen extends ConsumerWidget {
                       leading: ProductImage(
                         barcode: value[i].barcode,
                         imageUrl: value[i].imageUrl,
+                        photoPath: value[i].photoPath,
                       ),
                       title: Text(
                         value[i].name ?? S.unnamedProduct,

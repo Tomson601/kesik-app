@@ -97,6 +97,7 @@ class Recipe {
     this.items = const [],
     this.cookedWeight,
     this.servings,
+    this.photoPath,
   });
 
   final String id;
@@ -108,6 +109,9 @@ class Recipe {
 
   /// How many servings the dish is split into; null = not set.
   final double? servings;
+
+  /// The user's photo of the dish (file in app storage).
+  final String? photoPath;
 
   /// Sum of ingredient amounts.
   double get rawWeight => items.fold(0, (sum, i) => sum + i.amount);
@@ -164,6 +168,7 @@ class Recipe {
     servingQuantity: servingWeight,
     packageQuantity: finalWeight > 0 ? finalWeight : null,
     source: ProductSource.recipe,
+    photoPath: photoPath,
   );
 
   factory Recipe.fromJson(Map<String, dynamic> json) => Recipe(
@@ -175,6 +180,7 @@ class Recipe {
     ],
     cookedWeight: parseNullableDouble(json['cookedWeight']),
     servings: parseNullableDouble(json['servings']),
+    photoPath: parseNullableString(json['photoPath']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -183,6 +189,7 @@ class Recipe {
     'items': items.map((i) => i.toJson()).toList(),
     'cookedWeight': cookedWeight,
     'servings': servings,
+    'photoPath': photoPath,
   };
 
   /// [cookedWeight] and [servings] can be cleared with the `clear*` flags.
@@ -194,12 +201,15 @@ class Recipe {
     bool clearCookedWeight = false,
     double? servings,
     bool clearServings = false,
+    String? photoPath,
+    bool clearPhoto = false,
   }) => Recipe(
     id: id ?? this.id,
     name: name ?? this.name,
     items: items ?? this.items,
     cookedWeight: clearCookedWeight ? null : cookedWeight ?? this.cookedWeight,
     servings: clearServings ? null : servings ?? this.servings,
+    photoPath: clearPhoto ? null : photoPath ?? this.photoPath,
   );
 
   @override
@@ -209,11 +219,18 @@ class Recipe {
       other.name == name &&
       _listEquals(other.items, items) &&
       other.cookedWeight == cookedWeight &&
-      other.servings == servings;
+      other.servings == servings &&
+      other.photoPath == photoPath;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, Object.hashAll(items), cookedWeight, servings);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    Object.hashAll(items),
+    cookedWeight,
+    servings,
+    photoPath,
+  );
 
   @override
   String toString() => 'Recipe($id, $name, ${items.length} items)';

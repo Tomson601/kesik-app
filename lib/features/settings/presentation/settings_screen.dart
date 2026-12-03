@@ -7,6 +7,7 @@ import '../../product/presentation/my_products_screen.dart';
 import '../../profile/presentation/onboarding_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../recipes/presentation/my_recipes_screen.dart';
+import '../../reminders/presentation/reminders_screen.dart';
 import '../domain/app_settings.dart';
 import '../../stats/presentation/weight_dialog.dart';
 import 'about_screen.dart';
@@ -144,6 +145,25 @@ class SettingsScreen extends ConsumerWidget {
                       ? null
                       : (on) => notifier.setMealVisible(meal, visible: on),
                 ),
+            ],
+          ),
+          _Section(
+            title: S.reminders,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.notifications_outlined),
+                title: const Text(S.reminders),
+                subtitle: Text(switch ([
+                  settings.reminders.meals,
+                  settings.reminders.planTomorrow,
+                  settings.reminders.weighIn,
+                ].where((on) => on).length) {
+                  0 => S.remindersHint,
+                  final n => S.remindersOn(n),
+                }),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _push(context, const RemindersScreen()),
+              ),
             ],
           ),
           _Section(

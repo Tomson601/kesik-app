@@ -7,6 +7,8 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/calorie_ring.dart';
 import '../../../core/widgets/macro_progress.dart';
+import '../../food_recognition/presentation/food_recognition_screen.dart';
+import '../../planner/presentation/planner_screen.dart';
 import '../../product/presentation/product_image.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../scanner/presentation/scanner_screen.dart';
@@ -46,10 +48,24 @@ class DiaryScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openScanner(context),
-        icon: const Icon(Icons.qr_code_scanner_rounded),
-        label: const Text(S.scan),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.small(
+            heroTag: 'dish-photo',
+            tooltip: S.dishPhoto,
+            onPressed: () => recognizeDish(context, ref),
+            child: const Icon(Icons.restaurant_rounded),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton.extended(
+            heroTag: 'scan',
+            onPressed: () => openScanner(context),
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+            label: const Text(S.scan),
+          ),
+        ],
       ),
       body: SafeArea(
         bottom: false,
@@ -81,6 +97,12 @@ class DiaryScreen extends ConsumerWidget {
                       tooltip: S.searchTitle,
                       icon: const Icon(Icons.search_rounded),
                       onPressed: () => openSearch(context),
+                    ),
+                    IconButton(
+                      tooltip: S.planner,
+                      icon: const Icon(Icons.calendar_month_rounded),
+                      onPressed: () =>
+                          Navigator.of(context).push(PlannerScreen.route()),
                     ),
                     IconButton(
                       tooltip: S.stats,

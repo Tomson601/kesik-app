@@ -7,6 +7,7 @@ import 'core/widgets/app_logo.dart';
 import 'features/diary/presentation/diary_screen.dart';
 import 'features/profile/presentation/onboarding_screen.dart';
 import 'features/profile/presentation/profile_providers.dart';
+import 'features/reminders/presentation/reminder_providers.dart';
 import 'features/settings/domain/app_settings.dart';
 import 'features/settings/presentation/settings_providers.dart';
 
@@ -38,6 +39,8 @@ class _HomeGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    // Keeps the scheduled reminders up to date while the app runs.
+    ref.watch(reminderSyncProvider);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       child: switch (profile) {

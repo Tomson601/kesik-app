@@ -17,12 +17,23 @@ import 'product_image.dart';
 import 'product_providers.dart';
 
 class ProductScreen extends ConsumerWidget {
-  const ProductScreen({super.key, required this.barcode, this.mealType});
+  const ProductScreen({
+    super.key,
+    required this.barcode,
+    this.mealType,
+    this.planDate,
+  });
+
+  /// Name of the planner route: after planning, the app returns there.
+  static const plannerRouteName = 'planner';
 
   final String barcode;
 
   /// Meal preselected in the add form (e.g. when opened from a meal card).
   final MealType? mealType;
+
+  /// Opened from the planner: the form adds to the plan on this day.
+  final DateTime? planDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +45,9 @@ class ProductScreen extends ConsumerWidget {
         actions: [
           if (loaded != null)
             IconButton(
-              tooltip: loaded.source == ProductSource.off
+              tooltip:
+                  loaded.source == ProductSource.off ||
+                      loaded.source == ProductSource.generic
                   ? S.correctData
                   : S.edit,
               icon: const Icon(Icons.edit_outlined),
@@ -43,7 +56,8 @@ class ProductScreen extends ConsumerWidget {
         ],
       ),
       body: product.when(
-        data: (p) => _ProductDetails(product: p, mealType: mealType),
+        data: (p) =>
+            _ProductDetails(product: p, mealType: mealType, planDate: planDate),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _ProductError(
           error: error,
@@ -90,10 +104,11 @@ class ProductScreen extends ConsumerWidget {
 }
 
 class _ProductDetails extends StatelessWidget {
-  const _ProductDetails({required this.product, this.mealType});
+  const _ProductDetails({required this.product, this.mealType, this.planDate});
 
   final Product product;
   final MealType? mealType;
+  final DateTime? planDate;
 
   @override
   Widget build(BuildContext context) {
@@ -117,10 +132,24 @@ class _ProductDetails extends StatelessWidget {
         ],
         const SizedBox(height: 16),
         _SectionCard(
-          title: S.addToDiary,
+          title: planDate == null ? S.addToDiary : S.addToPlan,
           child: AddToDiaryForm(
             product: product,
             initialMealType: mealType,
+            planDate: planDate,
+            onPlanned: (day) {
+              final messenger = ScaffoldMessenger.of(context);
+              if (planDate != null) {
+                Navigator.of(context).popUntil(
+                  (route) =>
+                      route.settings.name == ProductScreen.plannerRouteName ||
+                      route.isFirst,
+                );
+              }
+              messenger.showSnackBar(
+                SnackBar(content: Text(S.plannedFor(S.shortDate(day)))),
+              );
+            },
             onAdded: () {
               final messenger = ScaffoldMessenger.of(context);
               Navigator.of(context).popUntil((route) => route.isFirst);
@@ -173,6 +202,7 @@ class _Header extends StatelessWidget {
         ProductImage(
           barcode: product.barcode,
           imageUrl: product.imageUrl,
+          photoPath: product.photoPath,
           size: 96,
           radius: 20,
         ),

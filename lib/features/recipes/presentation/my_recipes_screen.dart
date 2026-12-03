@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../../core/strings.dart';
+import '../../product/presentation/product_image.dart';
 import '../../product/presentation/product_screen.dart';
 import '../domain/recipe.dart';
 import 'recipe_editor_screen.dart';
@@ -93,18 +94,20 @@ class _RecipeTile extends StatelessWidget {
       S.ingredientsCount(recipe.items.length),
     ].join(' · ');
     return ListTile(
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: theme.colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(
-          Icons.soup_kitchen_outlined,
-          color: theme.colorScheme.onPrimaryContainer,
-        ),
-      ),
+      leading: recipe.photoPath != null
+          ? ProductImage(barcode: recipe.id, photoPath: recipe.photoPath)
+          : Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.soup_kitchen_outlined,
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
       title: Text(recipe.name, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(details),
       onTap: () => Navigator.of(context).push(

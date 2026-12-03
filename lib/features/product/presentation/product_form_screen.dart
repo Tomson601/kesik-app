@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/format.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
+import '../../../core/photos/photo_store.dart';
 import '../../../core/strings.dart';
+import '../../../core/widgets/photo_field.dart';
 import '../../label_ocr/presentation/scan_label.dart';
 import '../domain/product_draft.dart';
 import 'product_providers.dart';
@@ -44,6 +46,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   late final _serving = TextEditingController(text: _start.servingQuantity);
   late final _package = TextEditingController(text: _start.packageQuantity);
   late NutritionUnit _unit = _start.unit;
+  late String? _photoPath = widget.initial?.photoPath;
 
   bool _submitted = false;
   bool _saving = false;
@@ -94,7 +97,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     try {
       final saved = await ref
           .read(userProductControllerProvider)
-          .save(draft.toProduct(id: widget.initial?.barcode));
+          .save(
+            draft
+                .toProduct(id: widget.initial?.barcode)
+                .copyWith(
+                  photoPath: _photoPath,
+                  clearPhoto: _photoPath == null,
+                ),
+          );
+      final oldPhoto = widget.initial?.photoPath;
+      if (oldPhoto != _photoPath) {
+        await ref.read(photoStoreProvider).delete(oldPhoto);
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text(S.productSaved)));
@@ -131,6 +145,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final confirmed = await confirmDeleteProduct(context, product);
     if (!confirmed || !mounted) return;
     await ref.read(userProductControllerProvider).delete(product.barcode);
+    await ref.read(photoStoreProvider).delete(product.photoPath);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text(S.productDeleted)));
@@ -209,6 +224,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               ),
             _FormCard(
               children: [
+                PhotoField(
+                  path: _photoPath,
+                  onChanged: (path) => setState(() => _photoPath = path),
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _name,
                   textCapitalization: TextCapitalization.sentences,

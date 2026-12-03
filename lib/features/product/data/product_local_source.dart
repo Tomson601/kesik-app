@@ -89,6 +89,7 @@ class SqfliteProductLocalSource implements ProductLocalSource {
     'package_quantity': p.packageQuantity,
     'serving_quantity': p.servingQuantity,
     'source': p.source.name,
+    'photo_path': p.photoPath,
   };
 
   static Product productFromRow(Map<String, Object?> row) => Product(
@@ -107,5 +108,6 @@ class SqfliteProductLocalSource implements ProductLocalSource {
     packageQuantity: (row['package_quantity'] as num?)?.toDouble(),
     servingQuantity: (row['serving_quantity'] as num?)?.toDouble(),
     source: ProductSource.fromName(row['source'] as String?),
+    photoPath: row['photo_path'] as String?,
   );
 }

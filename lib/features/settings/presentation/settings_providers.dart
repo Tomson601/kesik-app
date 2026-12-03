@@ -10,6 +10,7 @@ import '../../recipes/presentation/recipe_providers.dart';
 import '../../search/presentation/search_providers.dart';
 import '../data/data_maintenance.dart';
 import '../data/settings_repository.dart';
+import '../../reminders/domain/reminder_settings.dart';
 import '../domain/app_settings.dart';
 
 final settingsRepositoryProvider = FutureProvider<SettingsRepository>(
@@ -35,6 +36,9 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
 
   Future<void> setMealVisible(MealType meal, {required bool visible}) =>
       _update((s) => s.withMealVisible(meal, visible: visible));
+
+  Future<void> setReminders(ReminderSettings reminders) =>
+      _update((s) => s.copyWith(reminders: reminders));
 
   /// Applies the change at once, then saves it.
   Future<void> _update(AppSettings Function(AppSettings) change) async {

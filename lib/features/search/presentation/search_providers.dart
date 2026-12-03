@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/bundled_products_db.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/models/product.dart';
+import '../../catalog/presentation/catalog_providers.dart';
 import '../data/bundled_image_store.dart';
 import '../data/bundled_product_source.dart';
 import '../data/product_search_repository.dart';
@@ -51,6 +52,7 @@ final productSearchRepositoryProvider = FutureProvider<ProductSearchRepository>(
     return ProductSearchRepository(
       cacheDb: await ref.watch(databaseProvider.future),
       bundled: await ref.watch(bundledProductSourceProvider.future),
+      generic: await ref.watch(genericFoodCatalogProvider.future),
     );
   },
 );
