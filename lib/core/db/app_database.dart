@@ -101,6 +101,8 @@ const List<List<String>> migrations = [
     ''',
     'CREATE INDEX idx_recipe_items_recipe ON recipe_items(recipe_id)',
   ],
+  // v6: app preferences (key-value).
+  ['CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT)'],
 ];
 
 int get schemaVersion => migrations.length;

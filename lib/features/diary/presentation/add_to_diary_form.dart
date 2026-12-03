@@ -12,6 +12,7 @@ import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
 import '../domain/nutrition_calc.dart';
 import '../domain/quick_portions.dart';
+import '../../settings/presentation/settings_providers.dart';
 import 'diary_providers.dart';
 
 /// Amount + meal type form that adds [product] to the selected day.
@@ -36,7 +37,10 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
 
   final _amountController = TextEditingController(text: '100');
   late MealType _mealType =
-      widget.initialMealType ?? defaultMealTypeFor(DateTime.now());
+      widget.initialMealType ??
+      ref
+          .read(currentSettingsProvider)
+          .visibleOr(defaultMealTypeFor(DateTime.now()));
   bool _saving = false;
 
   /// How many times the amount is eaten, e.g. 2 slices.
@@ -118,6 +122,9 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
     final product = widget.product;
     final base = _baseAmount;
     final amount = _amount;
+    final visibleMeals = ref.watch(
+      currentSettingsProvider.select((s) => s.visibleMeals),
+    );
     final portion = amount == null
         ? null
         : scalePortion(product.nutriments, amount);
@@ -205,7 +212,9 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final type in MealType.values)
+            for (final type in MealType.values.where(
+              (m) => visibleMeals.contains(m) || m == _mealType,
+            ))
               ChoiceChip(
                 label: Text(S.mealType(type)),
                 selected: _mealType == type,

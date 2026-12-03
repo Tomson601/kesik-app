@@ -7,17 +7,25 @@ import 'core/widgets/app_logo.dart';
 import 'features/diary/presentation/diary_screen.dart';
 import 'features/profile/presentation/onboarding_screen.dart';
 import 'features/profile/presentation/profile_providers.dart';
+import 'features/settings/domain/app_settings.dart';
+import 'features/settings/presentation/settings_providers.dart';
 
-class KesikApp extends StatelessWidget {
+class KesikApp extends ConsumerWidget {
   const KesikApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(currentSettingsProvider.select((s) => s.themeMode));
     return MaterialApp(
       title: S.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: switch (mode) {
+        AppThemeMode.system => ThemeMode.system,
+        AppThemeMode.light => ThemeMode.light,
+        AppThemeMode.dark => ThemeMode.dark,
+      },
       home: const _HomeGate(),
     );
   }

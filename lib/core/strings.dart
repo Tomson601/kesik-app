@@ -1,6 +1,7 @@
 import '../features/diary/domain/meal_type.dart';
 import '../features/product/domain/product_draft.dart';
 import '../features/profile/domain/user_profile.dart';
+import '../features/settings/domain/app_settings.dart';
 import 'models/nutrition_unit.dart';
 
 /// All user-facing (Polish) UI strings live here, so i18n can be added later.
@@ -193,6 +194,35 @@ abstract final class S {
   static const more = 'Więcej';
   static String totalAmount(String count, String amount, String total) =>
       '$count × $amount = $total';
+
+  // Settings
+  static const settings = 'Ustawienia';
+  static const appearance = 'Wygląd';
+  static const theme = 'Motyw';
+  static String themeName(AppThemeMode mode) => switch (mode) {
+    AppThemeMode.system => 'Systemowy',
+    AppThemeMode.light => 'Jasny',
+    AppThemeMode.dark => 'Ciemny',
+  };
+  static const diarySection = 'Dziennik';
+  static const visibleMeals = 'Widoczne posiłki';
+  static const visibleMealsHint =
+      'Ukryty posiłek i tak pojawi się w dniu, w którym ma wpisy.';
+  static const profileSection = 'Profil';
+  static const productsSection = 'Produkty i dania';
+  static const dataSection = 'Dane';
+  static const infoSection = 'Informacje';
+  static const clearCache = 'Wyczyść pamięć pobranych produktów';
+  static const clearCacheBody =
+      'Produkty pobrane z internetu zostaną pobrane ponownie, gdy będą '
+      'potrzebne. Dziennik, własne produkty i dania zostaną.';
+  static const clear = 'Wyczyść';
+  static String clearCacheDone(int n) => 'Usunięto z pamięci: ${itemsCount(n)}';
+  static const deleteAll = 'Usuń wszystkie dane';
+  static const deleteAllBody =
+      'Usuniesz dziennik, profil i cel, własne produkty, dania oraz '
+      'ustawienia. Tego nie da się cofnąć.';
+  static const deleteAllConfirm = 'Usuń wszystko';
 
   // About
   static const about = 'O aplikacji';

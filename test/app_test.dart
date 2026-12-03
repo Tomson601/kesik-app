@@ -10,6 +10,8 @@ import 'package:kesik/features/diary/domain/meal_type.dart';
 import 'package:kesik/features/diary/presentation/diary_providers.dart';
 import 'package:kesik/features/profile/domain/user_profile.dart';
 import 'package:kesik/features/profile/presentation/profile_providers.dart';
+import 'package:kesik/features/settings/domain/app_settings.dart';
+import 'package:kesik/features/settings/presentation/settings_providers.dart';
 
 import 'helpers/fake_profile_repository.dart';
 
@@ -86,5 +88,47 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Witaj w Kęsiku'), findsOneWidget);
+  });
+
+  testWidgets('hidden meals disappear unless they have entries', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          diaryEntriesProvider.overrideWith(
+            (ref) async => [
+              DiaryEntry(
+                id: 1,
+                productName: 'Jabłko',
+                amount: 150,
+                mealType: MealType.snack,
+                date: '2026-12-03',
+                createdAt: DateTime(2026, 12, 3, 15),
+                per100: const Nutriments(kcal: 52),
+              ),
+            ],
+          ),
+          bundledProductSourceProvider.overrideWith((ref) async => null),
+          profileRepositoryProvider.overrideWith(
+            (ref) async =>
+                FakeProfileRepository(const UserProfile(goal: GoalType.none)),
+          ),
+          currentSettingsProvider.overrideWithValue(
+            AppSettings(hiddenMeals: {MealType.dinner, MealType.snack}),
+          ),
+        ],
+        child: const KesikApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Śniadanie'), findsOneWidget);
+    expect(find.text('Obiad'), findsOneWidget);
+    expect(find.text('Kolacja'), findsNothing);
+    expect(find.text('Przekąska'), findsOneWidget, reason: 'has an entry');
   });
 }

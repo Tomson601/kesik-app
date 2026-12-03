@@ -7,14 +7,12 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/calorie_ring.dart';
 import '../../../core/widgets/macro_progress.dart';
-import '../../product/presentation/my_products_screen.dart';
 import '../../product/presentation/product_image.dart';
-import '../../profile/presentation/onboarding_screen.dart';
-import '../../recipes/presentation/my_recipes_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import '../../search/presentation/search_screen.dart';
-import '../../settings/presentation/about_screen.dart';
+import '../../settings/presentation/settings_providers.dart';
+import '../../settings/presentation/settings_screen.dart';
 import '../domain/diary_date.dart';
 import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
@@ -83,45 +81,14 @@ class DiaryScreen extends ConsumerWidget {
                       icon: const Icon(Icons.search_rounded),
                       onPressed: () => openSearch(context),
                     ),
-                    PopupMenuButton<void>(
-                      tooltip: S.menu,
-                      icon: const Icon(Icons.more_vert_rounded),
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          child: const Text(S.goalAndProfile),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => OnboardingScreen(
-                                initial: ref.read(profileProvider).value,
-                              ),
-                            ),
-                          ),
+                    IconButton(
+                      tooltip: S.settings,
+                      icon: const Icon(Icons.settings_outlined),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsScreen(),
                         ),
-                        PopupMenuItem(
-                          child: const Text(S.myProducts),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const MyProductsScreen(),
-                            ),
-                          ),
-                        ),
-                        PopupMenuItem(
-                          child: const Text(S.myRecipes),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const MyRecipesScreen(),
-                            ),
-                          ),
-                        ),
-                        PopupMenuItem(
-                          child: const Text(S.about),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const AboutScreen(),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -223,6 +190,9 @@ class _DiaryBodyState extends ConsumerState<_DiaryBody> {
   @override
   Widget build(BuildContext context) {
     final goals = ref.watch(dailyGoalsProvider);
+    final visibleMeals = ref.watch(
+      currentSettingsProvider.select((s) => s.visibleMeals),
+    );
     final entries = widget.entries
         .where((e) => !_removedIds.contains(e.id))
         .toList();
@@ -236,7 +206,10 @@ class _DiaryBodyState extends ConsumerState<_DiaryBody> {
           fatGoal: goals?.fat,
           carbsGoal: goals?.carbs,
         ),
-        for (final type in MealType.values) ...[
+        for (final type in MealType.values.where(
+          (m) =>
+              visibleMeals.contains(m) || entries.any((e) => e.mealType == m),
+        )) ...[
           const SizedBox(height: 12),
           _MealCard(
             type: type,
