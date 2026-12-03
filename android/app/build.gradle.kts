@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.tomson601.kesik"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 / androidx.core 1.19 need API 37 to
+    // compile against; targetSdk stays the Flutter default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
