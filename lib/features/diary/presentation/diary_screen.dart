@@ -13,6 +13,7 @@ import '../../scanner/presentation/scanner_screen.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../stats/presentation/stats_screen.dart';
 import '../domain/diary_date.dart';
 import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
@@ -80,6 +81,15 @@ class DiaryScreen extends ConsumerWidget {
                       tooltip: S.searchTitle,
                       icon: const Icon(Icons.search_rounded),
                       onPressed: () => openSearch(context),
+                    ),
+                    IconButton(
+                      tooltip: S.stats,
+                      icon: const Icon(Icons.insights_rounded),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const StatsScreen(),
+                        ),
+                      ),
                     ),
                     IconButton(
                       tooltip: S.settings,

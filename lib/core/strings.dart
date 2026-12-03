@@ -2,6 +2,7 @@ import '../features/diary/domain/meal_type.dart';
 import '../features/product/domain/product_draft.dart';
 import '../features/profile/domain/user_profile.dart';
 import '../features/settings/domain/app_settings.dart';
+import '../features/stats/domain/stats.dart';
 import 'models/nutrition_unit.dart';
 
 /// All user-facing (Polish) UI strings live here, so i18n can be added later.
@@ -223,6 +224,44 @@ abstract final class S {
       'Usuniesz dziennik, profil i cel, własne produkty, dania oraz '
       'ustawienia. Tego nie da się cofnąć.';
   static const deleteAllConfirm = 'Usuń wszystko';
+
+  // Statistics
+  static const stats = 'Statystyki';
+  static String rangeLabel(StatsRange range) => '${range.days} dni';
+  static const calories = 'Kalorie';
+  static const avgPerDay = 'średnio dziennie';
+  static String goalLabel(String kcal) => 'Cel: $kcal';
+  static const noEntriesInRange =
+      'Brak wpisów w tym okresie. Dodawaj posiłki w dzienniku, a tu pojawią '
+      'się statystyki.';
+  static String daysCount(int n) => n == 1 ? '1 dzień' : '$n dni';
+  static String onTarget(int n, int logged) =>
+      'W normie (±10% celu): $n z ${daysCount(logged)} z wpisami';
+  static const streak = 'Seria';
+  static const streakHint = 'z rzędu z wpisami';
+  static const loggedDays = 'Dni z wpisami';
+  static String outOf(int n, int total) => '$n z $total';
+  static const macrosAverage = 'Makroskładniki (średnio)';
+  static String goalGrams(String grams) => 'cel $grams';
+  static const topProducts = 'Najczęściej jedzone';
+  static String timesEaten(int n, String kcal) => '$n× · $kcal';
+  static const weightSection = 'Waga';
+  static const addWeight = 'Zapisz wagę';
+  static const weightDialogTitle = 'Dzisiejsza waga';
+  static const weightField = 'Masa ciała (kg)';
+  static const noWeight =
+      'Zapisuj wagę co kilka dni, a zobaczysz tu wykres zmian.';
+  static String latestWeight(String kg, String date) =>
+      'Ostatni pomiar: $kg ($date)';
+  static String weightChange(String change, int days) =>
+      '$change w ${daysCount(days)}';
+  static const weightSaved = 'Zapisano wagę';
+  static const goalUpdateTitle = 'Przeliczyć cel?';
+  static String goalUpdateBody(String current, String next) =>
+      'Twoja waga się zmieniła. Nowy dzienny cel: $next (teraz $current).';
+  static const goalUpdateApply = 'Przelicz';
+  static const keepGoal = 'Zostaw';
+  static const goalUpdated = 'Zaktualizowano cel';
 
   // About
   static const about = 'O aplikacji';

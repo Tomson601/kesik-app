@@ -8,6 +8,7 @@ import '../../profile/presentation/onboarding_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../recipes/presentation/my_recipes_screen.dart';
 import '../domain/app_settings.dart';
+import '../../stats/presentation/weight_dialog.dart';
 import 'about_screen.dart';
 import 'settings_providers.dart';
 
@@ -154,6 +155,11 @@ class SettingsScreen extends ConsumerWidget {
                   context,
                   OnboardingScreen(initial: ref.read(profileProvider).value),
                 ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.monitor_weight_outlined),
+                title: const Text(S.addWeight),
+                onTap: () => recordWeight(context, ref),
               ),
             ],
           ),

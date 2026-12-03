@@ -103,6 +103,16 @@ const List<List<String>> migrations = [
   ],
   // v6: app preferences (key-value).
   ['CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT)'],
+  // v7: body weight history, one measurement per day.
+  [
+    '''
+    CREATE TABLE weight_log (
+      date TEXT PRIMARY KEY,
+      weight_kg REAL NOT NULL,
+      created_at INTEGER NOT NULL
+    )
+    ''',
+  ],
 ];
 
 int get schemaVersion => migrations.length;

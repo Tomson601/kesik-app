@@ -32,6 +32,25 @@ class DiaryRepository {
     return rows.map(entryFromRow).toList();
   }
 
+  /// Entries from [from] to [to] (date keys, inclusive), oldest first.
+  Future<List<DiaryEntry>> entriesBetween(String from, String to) async {
+    final rows = await _db.query(
+      _table,
+      where: 'date BETWEEN ? AND ?',
+      whereArgs: [from, to],
+      orderBy: 'date ASC, created_at ASC, id ASC',
+    );
+    return rows.map(entryFromRow).toList();
+  }
+
+  /// Every day with at least one entry, newest first.
+  Future<List<String>> loggedDates() async {
+    final rows = await _db.rawQuery(
+      'SELECT DISTINCT date FROM $_table ORDER BY date DESC',
+    );
+    return [for (final row in rows) row['date']! as String];
+  }
+
   static Map<String, Object?> entryToRow(DiaryEntry e) => {
     'id': e.id,
     'barcode': e.barcode,
