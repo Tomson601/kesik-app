@@ -7,6 +7,7 @@ import 'package:kesik/core/network/network_exceptions.dart';
 import 'package:kesik/core/theme/app_theme.dart';
 import 'package:kesik/features/product/presentation/product_providers.dart';
 import 'package:kesik/features/product/presentation/product_screen.dart';
+import 'package:kesik/features/search/presentation/search_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> pumpProduct(
@@ -18,7 +19,10 @@ Future<void> pumpProduct(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [productProvider('590').overrideWith((ref) => load())],
+      overrides: [
+        productProvider('590').overrideWith((ref) => load()),
+        bundledProductSourceProvider.overrideWith((ref) async => null),
+      ],
       child: MaterialApp(
         theme: AppTheme.light(),
         home: const ProductScreen(barcode: '590'),

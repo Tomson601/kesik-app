@@ -1,31 +1,42 @@
 """Builds the bundled offline product database (assets/db/products_pl.db).
 
-Source: Open Food Facts product database (ODbL), daily CSV export
-(static.openfoodfacts.org/data). Only products sold in Poland with a name
-and energy value are kept, with the fields the app needs (per 100 g/ml).
+Sources:
+- Open Food Facts product database (ODbL), daily CSV export
+  (static.openfoodfacts.org/data). Only products sold in Poland with a name
+  and energy value are kept, with the fields the app needs (per 100 g/ml),
+  ingredients and the front image URL.
+- PoliMorf (BSD 2-clause, zil.ipipan.waw.pl/PoliMorf): Polish inflection
+  dictionary, used so that search matches any grammatical form
+  ("masłem" -> "masło").
 
 Usage (requires `pip install duckdb`):
 
     python tool/product_db/build_product_db.py --cache <dir> --out assets/db/products_pl.db
 
-Step 1 downloads the CSV export (~1.5 GB, one request) to <cache>.
-Step 2 extracts the Polish subset to <cache>/off_pl.parquet.
-Step 3 writes the SQLite file. Delete the cache to refresh the data.
+Downloads go to <cache> (CSV ~1.5 GB, PoliMorf ~37 MB) and are reused;
+delete the cache to refresh the data. Product images are built separately by
+build_images_db.py from the image URLs stored here.
 """
 
 import argparse
+import gzip
 import os
 import re
 import sqlite3
 import sys
 import time
 import unicodedata
+from collections import defaultdict
 
 CSV_URL = "https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz"
+POLIMORF_URL = (
+    "https://zil.ipipan.waw.pl/PoliMorf"
+    "?action=AttachFile&do=get&target=PoliMorf-0.6.7.tab.gz"
+)
 USER_AGENT = "Kesik/0.1.0 (github.com/Tomson601)"
 
 # Bump together with `bundledDbVersion` in lib/core/db/bundled_products_db.dart.
-DATASET_VERSION = 1
+DATASET_VERSION = 2
 
 EXTRACT_SQL = """
 COPY (
@@ -37,6 +48,8 @@ COPY (
     product_quantity,
     serving_quantity,
     categories_tags,
+    ingredients_text,
+    image_small_url,
     "energy-kcal_100g" AS kcal,
     "energy-kj_100g" AS kj,
     energy_100g AS energy,
@@ -44,7 +57,7 @@ COPY (
     fat_100g AS fat,
     carbohydrates_100g AS carbs,
     unique_scans_n
-  FROM read_csv('{src}', delim = '\t', quote = '', escape = '', header = true,
+  FROM read_csv('{src}', delim = '\\t', quote = '', escape = '', header = true,
                 all_varchar = true, ignore_errors = true, null_padding = true,
                 max_line_size = 10000000, parallel = false)
   WHERE list_contains(string_split(countries_tags, ','), 'en:poland')
@@ -67,6 +80,8 @@ SELECT
   try_cast(serving_quantity AS DOUBLE) AS serving_quantity,
   list_contains(string_split(coalesce(categories_tags, ''), ','), 'en:beverages')
     AS is_beverage,
+  ingredients_text,
+  image_small_url,
   coalesce(try_cast(unique_scans_n AS INTEGER), 0) AS popularity
 FROM read_parquet('{src}')
 WHERE product_name IS NOT NULL AND trim(product_name) <> ''
@@ -75,6 +90,7 @@ ORDER BY popularity DESC
 """
 
 ML_QUANTITY = re.compile(r"\d\s*(ml|l|cl|dl)\b")
+IMAGE_URL = re.compile(r"^https://images\.openfoodfacts\.org/images/products/\S+$")
 
 
 def download(url: str, target: str) -> None:
@@ -117,6 +133,42 @@ def valid(value, upper):
     return round(v, 2)
 
 
+def clean_text(value, limit):
+    if not value:
+        return None
+    text = " ".join(str(value).split())
+    return text[:limit] or None
+
+
+def read_polimorf(path):
+    """Yields (normalized form, normalized lemma) pairs."""
+    with gzip.open(path, "rt", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            parts = line.split("\t")
+            if len(parts) < 2:
+                continue
+            form, lemma = normalize(parts[0]), normalize(parts[1])
+            # Single words only; skip multi-word and numeric entries.
+            if form and lemma and " " not in form and " " not in lemma:
+                yield form, lemma
+
+
+def build_lemmas(polimorf_path, vocabulary):
+    """Returns (word -> lemmas for vocabulary words,
+    form -> lemmas for every form of those lemmas)."""
+    word_lemmas = defaultdict(set)
+    for form, lemma in read_polimorf(polimorf_path):
+        if form in vocabulary:
+            word_lemmas[form].add(lemma)
+    lemmas = set().union(*word_lemmas.values()) if word_lemmas else set()
+
+    form_lemmas = defaultdict(set)
+    for form, lemma in read_polimorf(polimorf_path):
+        if lemma in lemmas:
+            form_lemmas[form].add(lemma)
+    return word_lemmas, form_lemmas
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache", required=True)
@@ -129,7 +181,10 @@ def main():
 
     os.makedirs(args.cache, exist_ok=True)
     csv_path = os.path.join(args.cache, "off_products.csv.gz").replace("\\", "/")
-    subset = os.path.join(args.cache, "off_pl.parquet").replace("\\", "/")
+    subset = os.path.join(args.cache, f"off_pl_v{DATASET_VERSION}.parquet").replace(
+        "\\", "/"
+    )
+    polimorf = os.path.join(args.cache, "PoliMorf-0.6.7.tab.gz")
     con = duckdb.connect()
 
     if not os.path.exists(subset):
@@ -143,35 +198,15 @@ def main():
         os.replace(tmp, subset)
         print(f"  done in {time.time() - t:.0f}s", flush=True)
 
+    if not os.path.exists(polimorf):
+        print("Downloading PoliMorf...", flush=True)
+        download(POLIMORF_URL, polimorf)
+
     rows = con.execute(TRANSFORM_SQL.format(src=subset)).fetchall()
     cols = [d[0] for d in con.description]
     print(f"Candidates: {len(rows)}", flush=True)
 
-    if os.path.exists(args.out):
-        os.remove(args.out)
-    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-    db = sqlite3.connect(args.out)
-    db.executescript(
-        """
-        CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-        CREATE TABLE products (
-          barcode TEXT PRIMARY KEY,
-          name TEXT NOT NULL,
-          brand TEXT,
-          search_text TEXT NOT NULL,
-          kcal REAL,
-          protein REAL,
-          fat REAL,
-          carbs REAL,
-          unit TEXT NOT NULL,
-          package_quantity REAL,
-          serving_quantity REAL,
-          popularity INTEGER NOT NULL
-        );
-        """
-    )
-
-    kept = 0
+    products = []
     seen = set()
     for row in rows:
         r = dict(zip(cols, row))
@@ -189,33 +224,104 @@ def main():
         is_ml = bool(ML_QUANTITY.search(r["quantity_text"])) or r["is_beverage"]
         package = valid(r["package_quantity"], 100000)
         serving = valid(r["serving_quantity"], 100000)
-        db.execute(
-            "INSERT INTO products VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                code,
-                name,
-                brand,
-                normalize(f"{name} {brand or ''}"),
-                kcal,
-                valid(r["protein"], 100),
-                valid(r["fat"], 100),
-                valid(r["carbs"], 100),
-                "ml" if is_ml else "g",
-                package if package else None,
-                serving if serving else None,
-                int(r["popularity"] or 0),
-            ),
+        image = r["image_small_url"]
+        products.append(
+            {
+                "barcode": code,
+                "name": name,
+                "brand": brand,
+                "search_text": normalize(f"{name} {brand or ''}"),
+                "kcal": kcal,
+                "protein": valid(r["protein"], 100),
+                "fat": valid(r["fat"], 100),
+                "carbs": valid(r["carbs"], 100),
+                "unit": "ml" if is_ml else "g",
+                "package_quantity": package or None,
+                "serving_quantity": serving or None,
+                "ingredients": clean_text(r["ingredients_text"], 4000),
+                "image_url": image if image and IMAGE_URL.match(image) else None,
+                "popularity": int(r["popularity"] or 0),
+            }
         )
         seen.add(code)
-        kept += 1
 
+    vocabulary = {
+        w for p in products for w in p["search_text"].split() if not w.isdigit()
+    }
+    t = time.time()
+    print(f"Lemmatizing {len(vocabulary)} words with PoliMorf...", flush=True)
+    word_lemmas, form_lemmas = build_lemmas(polimorf, vocabulary)
+    print(
+        f"  {len(word_lemmas)} words known, {len(form_lemmas)} forms "
+        f"({time.time() - t:.0f}s)",
+        flush=True,
+    )
+
+    for p in products:
+        lemmas = []
+        for word in p["search_text"].split():
+            for lemma in sorted(word_lemmas.get(word, {word})):
+                if lemma not in lemmas:
+                    lemmas.append(lemma)
+        # Leading/trailing spaces allow word-prefix matching: LIKE '% lemma%'.
+        p["search_lemmas"] = " " + " ".join(lemmas) + " "
+
+    if os.path.exists(args.out):
+        os.remove(args.out)
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    db = sqlite3.connect(args.out)
+    db.executescript(
+        """
+        CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE products (
+          barcode TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          brand TEXT,
+          search_text TEXT NOT NULL,
+          search_lemmas TEXT NOT NULL,
+          kcal REAL,
+          protein REAL,
+          fat REAL,
+          carbs REAL,
+          unit TEXT NOT NULL,
+          package_quantity REAL,
+          serving_quantity REAL,
+          ingredients TEXT,
+          image_url TEXT,
+          popularity INTEGER NOT NULL
+        );
+        -- Inflected form -> space separated lemmas. Forms that are their own
+        -- only lemma are omitted (the query word is used as is then).
+        CREATE TABLE word_forms (form TEXT PRIMARY KEY, lemmas TEXT NOT NULL)
+          WITHOUT ROWID;
+        """
+    )
+    columns = [
+        "barcode", "name", "brand", "search_text", "search_lemmas", "kcal",
+        "protein", "fat", "carbs", "unit", "package_quantity",
+        "serving_quantity", "ingredients", "image_url", "popularity",
+    ]
+    db.executemany(
+        f"INSERT INTO products ({', '.join(columns)}) "
+        f"VALUES ({', '.join('?' * len(columns))})",
+        [tuple(p[c] for c in columns) for p in products],
+    )
+    db.executemany(
+        "INSERT INTO word_forms VALUES (?, ?)",
+        [
+            (form, " ".join(sorted(lemmas)))
+            for form, lemmas in form_lemmas.items()
+            if lemmas != {form}
+        ],
+    )
     db.executemany(
         "INSERT INTO meta VALUES (?, ?)",
         [
             ("version", str(DATASET_VERSION)),
             ("built_at", time.strftime("%Y-%m-%d")),
             ("source", "Open Food Facts (ODbL), openfoodfacts.org"),
-            ("count", str(kept)),
+            ("lemmas", "PoliMorf 0.6.7 (BSD-2-Clause)"),
+            ("count", str(len(products))),
         ],
     )
     db.execute("CREATE INDEX idx_products_popularity ON products(popularity DESC)")
@@ -223,7 +329,12 @@ def main():
     db.execute("VACUUM")
     db.close()
     size = os.path.getsize(args.out) / 1e6
-    print(f"Wrote {kept} products to {args.out} ({size:.1f} MB)")
+    with_img = sum(1 for p in products if p["image_url"])
+    with_ing = sum(1 for p in products if p["ingredients"])
+    print(
+        f"Wrote {len(products)} products ({with_ing} with ingredients, "
+        f"{with_img} with image URL) to {args.out} ({size:.1f} MB)"
+    )
 
 
 if __name__ == "__main__":

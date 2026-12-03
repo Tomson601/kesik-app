@@ -7,6 +7,7 @@ import '../../../core/format.dart';
 import '../../../core/models/product.dart';
 import '../../../core/strings.dart';
 import '../../diary/domain/meal_type.dart';
+import '../../product/presentation/product_image.dart';
 import '../../product/presentation/product_screen.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import 'search_providers.dart';
@@ -163,6 +164,8 @@ class _ResultTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
+            ProductImage(barcode: product.barcode, imageUrl: product.imageUrl),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

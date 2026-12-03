@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:kesik/features/search/presentation/search_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kesik/app.dart';
 import 'package:kesik/core/models/nutriments.dart';
@@ -37,6 +38,7 @@ void main() {
       ProviderScope(
         overrides: [
           diaryEntriesProvider.overrideWith((ref) async => entries),
+          bundledProductSourceProvider.overrideWith((ref) async => null),
           profileRepositoryProvider.overrideWith(
             (ref) async => FakeProfileRepository(
               const UserProfile(
@@ -74,6 +76,7 @@ void main() {
       ProviderScope(
         overrides: [
           diaryEntriesProvider.overrideWith((ref) async => <DiaryEntry>[]),
+          bundledProductSourceProvider.overrideWith((ref) async => null),
           profileRepositoryProvider.overrideWith(
             (ref) async => FakeProfileRepository(),
           ),

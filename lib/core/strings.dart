@@ -213,5 +213,10 @@ abstract final class S {
   static const offlineDbBody =
       'Aplikacja zawiera bazę polskich produktów z Open Food Facts, dzięki '
       'której wyszukiwanie i skanowanie działa bez internetu. Baza jest '
-      'utworem pochodnym udostępnianym na licencji ODbL.';
+      'utworem pochodnym udostępnianym na licencji ODbL. Zdjęcia produktów '
+      'pochodzą z Open Food Facts i są udostępniane na licencji CC BY-SA 3.0.';
+  static const inflectionTitle = 'Odmiana słów';
+  static const inflectionBody =
+      'Wyszukiwarka rozpoznaje odmianę wyrazów dzięki słownikowi PoliMorf '
+      '(Instytut Podstaw Informatyki PAN, licencja BSD).';
 }

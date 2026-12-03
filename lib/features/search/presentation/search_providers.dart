@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/bundled_products_db.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/models/product.dart';
+import '../data/bundled_image_store.dart';
 import '../data/bundled_product_source.dart';
 import '../data/product_search_repository.dart';
 
@@ -19,6 +20,23 @@ final bundledProductSourceProvider = FutureProvider<BundledProductSource?>((
     return null;
   }
 });
+
+/// Bundled product thumbnails, or null when unavailable.
+final bundledImageStoreProvider = FutureProvider<BundledImageStore?>((
+  ref,
+) async {
+  final source = await ref.watch(bundledProductSourceProvider.future);
+  if (source == null) return null;
+  final shards = await source.imageShards();
+  return shards > 0 ? BundledImageStore(shards: shards) : null;
+});
+
+/// Thumbnail bytes for a barcode from the bundled image store.
+final bundledImageProvider = FutureProvider.autoDispose
+    .family<Uint8List?, String>((ref, barcode) async {
+      final store = await ref.watch(bundledImageStoreProvider.future);
+      return store?.imageFor(barcode);
+    });
 
 final productSearchRepositoryProvider = FutureProvider<ProductSearchRepository>(
   (ref) async {

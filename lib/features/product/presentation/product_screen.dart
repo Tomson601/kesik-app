@@ -5,11 +5,11 @@ import '../../../core/format.dart';
 import '../../../core/models/product.dart';
 import '../../../core/network/network_exceptions.dart';
 import '../../../core/strings.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/macro_donut.dart';
 import '../../diary/domain/meal_type.dart';
 import '../../diary/presentation/add_to_diary_form.dart';
 import 'nutriments_table.dart';
+import 'product_image.dart';
 import 'product_providers.dart';
 
 class ProductScreen extends ConsumerWidget {
@@ -90,41 +90,16 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final imageUrl = product.imageUrl;
-    const size = 96.0;
-    final placeholder = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: AppColors.brandGradient,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: const Icon(
-        Icons.shopping_basket_outlined,
-        color: Colors.white,
-        size: 40,
-      ),
-    );
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (imageUrl == null)
-          placeholder
-        else
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              width: size,
-              height: size,
-              color: Colors.white,
-              child: Image.network(
-                imageUrl,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => placeholder,
-              ),
-            ),
-          ),
+        ProductImage(
+          barcode: product.barcode,
+          imageUrl: product.imageUrl,
+          size: 96,
+          radius: 20,
+        ),
         const SizedBox(width: 16),
         Expanded(
           child: Column(

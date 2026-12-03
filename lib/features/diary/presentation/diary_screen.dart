@@ -7,6 +7,7 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/calorie_ring.dart';
 import '../../../core/widgets/macro_progress.dart';
+import '../../product/presentation/product_image.dart';
 import '../../profile/presentation/onboarding_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../scanner/presentation/scanner_screen.dart';
@@ -432,6 +433,8 @@ class _EntryTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       child: Row(
         children: [
+          ProductImage(barcode: entry.barcode, size: 40, radius: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

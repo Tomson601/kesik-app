@@ -51,4 +51,24 @@ void main() {
     final dzik = await BundledProductSource(db).find('5904988313358');
     expect(dzik?.unit, NutritionUnit.milliliters);
   });
+
+  test('inflected queries find base forms (PoliMorf)', () async {
+    final source = BundledProductSource(db);
+    final results = await source.search(searchTokens('jabłek'));
+    expect(
+      results.map((p) => normalizeForSearch(p.name!)),
+      anyElement(contains('jablk')),
+    );
+    final lemmas = await source.lemmasFor(['maslem']);
+    expect(lemmas['maslem'], contains('maslo'));
+  });
+
+  test('many products have ingredients and image URLs', () async {
+    final rows = await db.rawQuery(
+      'SELECT COUNT(ingredients) AS ing, COUNT(image_url) AS img '
+      'FROM products',
+    );
+    expect(rows.single['ing'], greaterThan(5000));
+    expect(rows.single['img'], greaterThan(10000));
+  });
 }

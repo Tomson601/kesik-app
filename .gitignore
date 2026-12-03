@@ -54,3 +54,7 @@ key.properties
 **/android/key.properties
 *.jks
 *.keystore
+
+# Bundled product images (~100 MB) are generated locally by
+# tool/product_db/build_images_db.py, not stored in git.
+/assets/db/images/*.db
