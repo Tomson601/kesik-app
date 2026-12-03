@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kesik/core/models/nutriments.dart';
+import 'package:kesik/core/models/nutrition_unit.dart';
 import 'package:kesik/features/product/data/off_product_parser.dart';
 
 void main() {
@@ -116,6 +117,50 @@ void main() {
 
     test('missing product object means not found', () {
       expect(parseOffProductResponse({'status': 1}, barcode: '1'), isNull);
+    });
+  });
+
+  group('unit and quantities', () {
+    test('drink with ml package is measured in ml', () {
+      final product = parseOffProductResponse({
+        'status': 1,
+        'product': {
+          'nutrition_data_per': '100g',
+          'product_quantity': 330,
+          'product_quantity_unit': 'ml',
+          'serving_quantity': '330',
+          'serving_quantity_unit': 'ml',
+        },
+      }, barcode: '5449000000996');
+
+      expect(product!.unit, NutritionUnit.milliliters);
+      expect(product.packageQuantity, 330);
+      expect(product.servingQuantity, 330);
+    });
+
+    test('beverage category without quantity is ml', () {
+      expect(
+        detectOffUnit({
+          'categories_tags': ['en:beverages', 'en:energy-drinks'],
+        }),
+        NutritionUnit.milliliters,
+      );
+    });
+
+    test('solid food defaults to grams, invalid quantities are null', () {
+      final product = parseOffProductResponse({
+        'status': 1,
+        'product': {
+          'product_quantity': 0,
+          'product_quantity_unit': 'g',
+          'serving_quantity': 'abc',
+          'categories_tags': ['en:snacks'],
+        },
+      }, barcode: '1');
+
+      expect(product!.unit, NutritionUnit.grams);
+      expect(product.packageQuantity, isNull);
+      expect(product.servingQuantity, isNull);
     });
   });
 }

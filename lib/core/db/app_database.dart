@@ -37,6 +37,16 @@ const List<List<String>> migrations = [
     ''',
     'CREATE INDEX idx_diary_entries_date ON diary_entries(date)',
   ],
+  // v2: measurement unit (g / ml) and package / serving sizes.
+  [
+    "ALTER TABLE products ADD COLUMN unit TEXT NOT NULL DEFAULT 'g'",
+    'ALTER TABLE products ADD COLUMN package_quantity REAL',
+    'ALTER TABLE products ADD COLUMN serving_quantity REAL',
+    "ALTER TABLE diary_entries ADD COLUMN unit TEXT NOT NULL DEFAULT 'g'",
+    // The product table is only a cache; drop v1 rows so they are fetched
+    // again with unit and package data.
+    'DELETE FROM products',
+  ],
 ];
 
 int get schemaVersion => migrations.length;

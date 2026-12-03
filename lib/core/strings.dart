@@ -1,4 +1,5 @@
 import '../features/diary/domain/meal_type.dart';
+import 'models/nutrition_unit.dart';
 
 /// All user-facing (Polish) UI strings live here, so i18n can be added later.
 abstract final class S {
@@ -17,6 +18,25 @@ abstract final class S {
   static const previousDay = 'Poprzedni dzień';
   static const nextDay = 'Następny dzień';
   static const scan = 'Skanuj';
+  static const add = 'Dodaj';
+  static const menu = 'Menu';
+  static const kcalEaten = 'kcal zjedzone';
+  static const kcalLeft = 'kcal zostało';
+  static const kcalOver = 'kcal ponad cel';
+  static const weekdaysShort = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
+  static const previousWeek = 'Poprzedni tydzień';
+  static const nextWeek = 'Następny tydzień';
+
+  static String itemsCount(int n) {
+    if (n == 1) return '1 produkt';
+    final lastTwo = n % 100;
+    final last = n % 10;
+    if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) {
+      return '$n produkty';
+    }
+    return '$n produktów';
+  }
+
   static const daySummary = 'Podsumowanie dnia';
   static const protein = 'Białko';
   static const fat = 'Tłuszcze';
@@ -39,6 +59,7 @@ abstract final class S {
   // Scanner
   static const scannerTitle = 'Zeskanuj kod kreskowy';
   static const scannerHint = 'Skieruj aparat na kod kreskowy produktu';
+  static const torch = 'Latarka';
   static const enterBarcode = 'Wpisz kod ręcznie';
   static const barcodeLabel = 'Kod kreskowy';
   static const invalidBarcode = 'Kod powinien mieć od 6 do 14 cyfr.';
@@ -52,7 +73,10 @@ abstract final class S {
   // Product
   static const productTitle = 'Produkt';
   static const unnamedProduct = 'Produkt bez nazwy';
-  static const per100g = 'Wartości odżywcze w 100 g';
+  static String per100(NutritionUnit unit) =>
+      'Wartości odżywcze w 100 ${unit.symbol}';
+  static const energyShare = 'Udział energii z makroskładników';
+  static const kcal = 'kcal';
   static const ingredients = 'Skład';
   static const barcode = 'Kod';
   static const noConnection =
@@ -66,14 +90,18 @@ abstract final class S {
 
   // Add to diary
   static const addToDiary = 'Dodaj do dziennika';
-  static const portionGrams = 'Porcja (g)';
+  static String amountLabel(NutritionUnit unit) => 'Ilość (${unit.symbol})';
   static const meal = 'Posiłek';
-  static const invalidGrams = 'Podaj gramaturę większą od 0.';
+  static const invalidAmount = 'Podaj ilość większą od 0.';
   static const portionPreview = 'W tej porcji';
+  static const quickServing = 'Porcja';
+  static const quickPackage = 'Opakowanie';
+  static String addToDiaryKcal(String kcal) => 'Dodaj · $kcal';
   static const addedToDiary = 'Dodano do dziennika';
 
   // About
   static const about = 'O aplikacji';
+  static const tagline = 'Licz kęsy, nie stresuj się.';
   static const version = 'Wersja';
   static const dataSourceTitle = 'Źródło danych';
   static const dataSourceBody =

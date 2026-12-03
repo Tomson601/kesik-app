@@ -1,7 +1,8 @@
 import 'json_utils.dart';
 import 'nutriments.dart';
+import 'nutrition_unit.dart';
 
-/// A food product. [nutriments] are always per 100 g / 100 ml.
+/// A food product. [nutriments] are always per 100 [unit] (100 g / 100 ml).
 class Product {
   const Product({
     required this.barcode,
@@ -10,6 +11,9 @@ class Product {
     this.ingredients,
     this.imageUrl,
     this.nutriments = Nutriments.empty,
+    this.unit = NutritionUnit.grams,
+    this.packageQuantity,
+    this.servingQuantity,
   });
 
   final String barcode;
@@ -18,6 +22,13 @@ class Product {
   final String? ingredients;
   final String? imageUrl;
   final Nutriments nutriments;
+  final NutritionUnit unit;
+
+  /// Whole package size in [unit], e.g. 500 for a 500 ml can.
+  final double? packageQuantity;
+
+  /// One serving in [unit], as declared by the producer.
+  final double? servingQuantity;
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
     barcode: json['barcode'] as String,
@@ -28,6 +39,9 @@ class Product {
     nutriments: json['nutriments'] is Map<String, dynamic>
         ? Nutriments.fromJson(json['nutriments'] as Map<String, dynamic>)
         : Nutriments.empty,
+    unit: NutritionUnit.fromSymbol(json['unit'] as String?),
+    packageQuantity: parseNullableDouble(json['packageQuantity']),
+    servingQuantity: parseNullableDouble(json['servingQuantity']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -37,6 +51,9 @@ class Product {
     'ingredients': ingredients,
     'imageUrl': imageUrl,
     'nutriments': nutriments.toJson(),
+    'unit': unit.symbol,
+    'packageQuantity': packageQuantity,
+    'servingQuantity': servingQuantity,
   };
 
   Product copyWith({
@@ -46,6 +63,9 @@ class Product {
     String? ingredients,
     String? imageUrl,
     Nutriments? nutriments,
+    NutritionUnit? unit,
+    double? packageQuantity,
+    double? servingQuantity,
   }) => Product(
     barcode: barcode ?? this.barcode,
     name: name ?? this.name,
@@ -53,6 +73,9 @@ class Product {
     ingredients: ingredients ?? this.ingredients,
     imageUrl: imageUrl ?? this.imageUrl,
     nutriments: nutriments ?? this.nutriments,
+    unit: unit ?? this.unit,
+    packageQuantity: packageQuantity ?? this.packageQuantity,
+    servingQuantity: servingQuantity ?? this.servingQuantity,
   );
 
   @override
@@ -63,11 +86,23 @@ class Product {
       other.brand == brand &&
       other.ingredients == ingredients &&
       other.imageUrl == imageUrl &&
-      other.nutriments == nutriments;
+      other.nutriments == nutriments &&
+      other.unit == unit &&
+      other.packageQuantity == packageQuantity &&
+      other.servingQuantity == servingQuantity;
 
   @override
-  int get hashCode =>
-      Object.hash(barcode, name, brand, ingredients, imageUrl, nutriments);
+  int get hashCode => Object.hash(
+    barcode,
+    name,
+    brand,
+    ingredients,
+    imageUrl,
+    nutriments,
+    unit,
+    packageQuantity,
+    servingQuantity,
+  );
 
   @override
   String toString() => 'Product($barcode, $name)';

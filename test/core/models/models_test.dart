@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kesik/core/models/json_utils.dart';
 import 'package:kesik/core/models/nutriments.dart';
+import 'package:kesik/core/models/nutrition_unit.dart';
 import 'package:kesik/core/models/product.dart';
 
 void main() {
@@ -25,6 +26,9 @@ void main() {
       name: 'Jogurt naturalny',
       brand: 'Mleczarnia',
       nutriments: Nutriments(kcal: 61, protein: 4.3, fat: 3, carbs: 4.6),
+      unit: NutritionUnit.milliliters,
+      packageQuantity: 400,
+      servingQuantity: 150,
     );
 
     test('toJson/fromJson round trip', () {

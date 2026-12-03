@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/strings.dart';
+import 'core/theme/app_theme.dart';
 import 'features/diary/presentation/diary_screen.dart';
 
 class KesikApp extends StatelessWidget {
@@ -11,15 +12,8 @@ class KesikApp extends StatelessWidget {
     return MaterialApp(
       title: S.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3A8D5C)),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3A8D5C),
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       home: const DiaryScreen(),
     );
   }

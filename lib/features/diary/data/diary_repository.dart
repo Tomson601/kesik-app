@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/models/nutriments.dart';
+import '../../../core/models/nutrition_unit.dart';
 import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
 
@@ -35,7 +36,9 @@ class DiaryRepository {
     'id': e.id,
     'barcode': e.barcode,
     'product_name': e.productName,
-    'grams': e.grams,
+    // Column is named `grams` since v1; it holds the amount in `unit`.
+    'grams': e.amount,
+    'unit': e.unit.symbol,
     'meal_type': e.mealType.dbValue,
     'date': e.date,
     'created_at': e.createdAt.millisecondsSinceEpoch,
@@ -49,7 +52,8 @@ class DiaryRepository {
     id: row['id'] as int?,
     barcode: row['barcode'] as String?,
     productName: row['product_name']! as String,
-    grams: (row['grams']! as num).toDouble(),
+    amount: (row['grams']! as num).toDouble(),
+    unit: NutritionUnit.fromSymbol(row['unit'] as String?),
     mealType: MealType.fromDbValue(row['meal_type']! as String),
     date: row['date']! as String,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at']! as int),

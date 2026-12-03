@@ -1,17 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format.dart';
 import '../../../core/models/product.dart';
 import '../../../core/network/network_exceptions.dart';
 import '../../../core/strings.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/macro_donut.dart';
+import '../../diary/domain/meal_type.dart';
 import '../../diary/presentation/add_to_diary_form.dart';
 import 'nutriments_table.dart';
 import 'product_providers.dart';
 
 class ProductScreen extends ConsumerWidget {
-  const ProductScreen({super.key, required this.barcode});
+  const ProductScreen({super.key, required this.barcode, this.mealType});
 
   final String barcode;
+
+  /// Meal preselected in the add form (e.g. when opened from a meal card).
+  final MealType? mealType;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,7 +26,7 @@ class ProductScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text(S.productTitle)),
       body: product.when(
-        data: (p) => _ProductDetails(product: p),
+        data: (p) => _ProductDetails(product: p, mealType: mealType),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _ProductError(
           error: error,
@@ -31,7 +38,52 @@ class ProductScreen extends ConsumerWidget {
 }
 
 class _ProductDetails extends StatelessWidget {
-  const _ProductDetails({required this.product});
+  const _ProductDetails({required this.product, this.mealType});
+
+  final Product product;
+  final MealType? mealType;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      children: [
+        _Header(product: product),
+        const SizedBox(height: 16),
+        _NutritionCard(product: product),
+        if (product.ingredients != null) ...[
+          const SizedBox(height: 16),
+          _SectionCard(
+            title: S.ingredients,
+            child: Text(
+              product.ingredients!,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        _SectionCard(
+          title: S.addToDiary,
+          child: AddToDiaryForm(
+            product: product,
+            initialMealType: mealType,
+            onAdded: () {
+              final messenger = ScaffoldMessenger.of(context);
+              Navigator.of(context).popUntil((route) => route.isFirst);
+              messenger.showSnackBar(
+                const SnackBar(content: Text(S.addedToDiary)),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.product});
 
   final Product product;
 
@@ -39,69 +91,161 @@ class _ProductDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final imageUrl = product.imageUrl;
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    const size = 96.0;
+    final placeholder = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: AppColors.brandGradient,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: const Icon(
+        Icons.shopping_basket_outlined,
+        color: Colors.white,
+        size: 40,
+      ),
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (imageUrl != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  imageUrl,
-                  width: 88,
-                  height: 88,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox(
-                    width: 88,
-                    height: 88,
-                    child: Icon(Icons.image_not_supported_outlined),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name ?? S.unnamedProduct,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                  if (product.brand != null)
-                    Text(product.brand!, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${S.barcode}: ${product.barcode}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
+        if (imageUrl == null)
+          placeholder
+        else
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              width: size,
+              height: size,
+              color: Colors.white,
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => placeholder,
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        Text(S.per100g, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
-        NutrimentsTable(nutriments: product.nutriments),
-        const SizedBox(height: 24),
-        Text(S.ingredients, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
-        Text(product.ingredients ?? S.noData),
-        const SizedBox(height: 24),
-        AddToDiaryForm(
-          product: product,
-          onAdded: () {
-            final messenger = ScaffoldMessenger.of(context);
-            Navigator.of(context).popUntil((route) => route.isFirst);
-            messenger.showSnackBar(
-              const SnackBar(content: Text(S.addedToDiary)),
-            );
-          },
+          ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                product.name ?? S.unnamedProduct,
+                style: theme.textTheme.headlineSmall,
+              ),
+              if (product.brand != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  product.brand!,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _Tag(Icons.qr_code_2_rounded, product.barcode),
+                  if (product.packageQuantity != null)
+                    _Tag(
+                      Icons.inventory_2_outlined,
+                      formatAmount(product.packageQuantity, product.unit),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.icon, this.text);
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 4),
+          Text(text, style: theme.textTheme.labelSmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _NutritionCard extends StatelessWidget {
+  const _NutritionCard({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final n = product.nutriments;
+    return _SectionCard(
+      title: S.per100(product.unit),
+      child: Row(
+        children: [
+          MacroDonut(
+            nutriments: n,
+            size: 120,
+            center: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  n.kcal == null ? '—' : formatInteger(n.kcal!),
+                  style: theme.textTheme.headlineSmall,
+                ),
+                Text(S.kcal, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(width: 20),
+          Expanded(child: NutrimentsTable(nutriments: n)),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      ),
     );
   }
 }
@@ -114,24 +258,49 @@ class _ProductError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final (icon, message, canRetry) = switch (error) {
-      NoConnectionException() => (Icons.wifi_off, S.noConnection, true),
-      NotFoundException() => (Icons.search_off, S.productNotFound, false),
-      _ => (Icons.error_outline, S.genericError, true),
+      NoConnectionException() => (Icons.wifi_off_rounded, S.noConnection, true),
+      NotFoundException() => (
+        Icons.search_off_rounded,
+        S.productNotFound,
+        false,
+      ),
+      _ => (Icons.error_outline_rounded, S.genericError, true),
     };
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(icon, size: 56),
-            const SizedBox(height: 16),
-            Text(message, textAlign: TextAlign.center),
+            Center(
+              child: Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 40,
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 24),
-            if (canRetry)
+            if (canRetry) ...[
               FilledButton(onPressed: onRetry, child: const Text(S.retry)),
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
+            ],
             // Phase 2: manual product entry.
             OutlinedButton(
               onPressed: () => ScaffoldMessenger.of(context).showSnackBar(

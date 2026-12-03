@@ -1,15 +1,15 @@
 import '../../../core/models/nutriments.dart';
 import 'diary_entry.dart';
 
-/// Value for a portion of [grams], from a per-100 g value.
-double? scaleTo(double? per100, double grams) =>
-    per100 == null ? null : per100 * grams / 100;
+/// Value for a portion of [amount] (g or ml), from a per-100 value.
+double? scaleTo(double? per100, double amount) =>
+    per100 == null ? null : per100 * amount / 100;
 
-Nutriments scalePortion(Nutriments per100, double grams) => Nutriments(
-  kcal: scaleTo(per100.kcal, grams),
-  protein: scaleTo(per100.protein, grams),
-  fat: scaleTo(per100.fat, grams),
-  carbs: scaleTo(per100.carbs, grams),
+Nutriments scalePortion(Nutriments per100, double amount) => Nutriments(
+  kcal: scaleTo(per100.kcal, amount),
+  protein: scaleTo(per100.protein, amount),
+  fat: scaleTo(per100.fat, amount),
+  carbs: scaleTo(per100.carbs, amount),
 );
 
 /// Sum of one nutrient over several entries.

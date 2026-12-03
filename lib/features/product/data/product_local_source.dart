@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/models/nutriments.dart';
+import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
 
 abstract interface class ProductLocalSource {
@@ -47,6 +48,9 @@ class SqfliteProductLocalSource implements ProductLocalSource {
     'protein': p.nutriments.protein,
     'fat': p.nutriments.fat,
     'carbs': p.nutriments.carbs,
+    'unit': p.unit.symbol,
+    'package_quantity': p.packageQuantity,
+    'serving_quantity': p.servingQuantity,
   };
 
   static Product productFromRow(Map<String, Object?> row) => Product(
@@ -61,5 +65,8 @@ class SqfliteProductLocalSource implements ProductLocalSource {
       fat: (row['fat'] as num?)?.toDouble(),
       carbs: (row['carbs'] as num?)?.toDouble(),
     ),
+    unit: NutritionUnit.fromSymbol(row['unit'] as String?),
+    packageQuantity: (row['package_quantity'] as num?)?.toDouble(),
+    servingQuantity: (row['serving_quantity'] as num?)?.toDouble(),
   );
 }

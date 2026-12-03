@@ -21,7 +21,12 @@ class SelectedDateNotifier extends Notifier<DateTime> {
     if (!candidate.isAfter(dateOnly(DateTime.now()))) state = candidate;
   }
 
-  void select(DateTime date) => state = dateOnly(date);
+  /// Selects [date]; days after today are clamped to today.
+  void select(DateTime date) {
+    final today = dateOnly(DateTime.now());
+    final day = dateOnly(date);
+    state = day.isAfter(today) ? today : day;
+  }
 }
 
 final selectedDateProvider = NotifierProvider<SelectedDateNotifier, DateTime>(

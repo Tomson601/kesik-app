@@ -26,6 +26,11 @@ class OffClient {
     'ingredients_text',
     'nutriments',
     'image_front_small_url',
+    'product_quantity',
+    'product_quantity_unit',
+    'serving_quantity',
+    'serving_quantity_unit',
+    'categories_tags',
   ];
 
   static Uri productUri(String barcode) => Uri.https(

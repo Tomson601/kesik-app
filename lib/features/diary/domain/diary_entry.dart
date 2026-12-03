@@ -1,18 +1,20 @@
 import '../../../core/models/json_utils.dart';
 import '../../../core/models/nutriments.dart';
+import '../../../core/models/nutrition_unit.dart';
 import 'meal_type.dart';
 import 'nutrition_calc.dart';
 
 /// One food item eaten on a given day.
 ///
-/// Keeps its own copy of the per-100 g values, so later changes to the cached
+/// Keeps its own copy of the per-100 values, so later changes to the cached
 /// product do not rewrite history.
 class DiaryEntry {
   const DiaryEntry({
     this.id,
     this.barcode,
     required this.productName,
-    required this.grams,
+    required this.amount,
+    this.unit = NutritionUnit.grams,
     required this.mealType,
     required this.date,
     required this.createdAt,
@@ -22,7 +24,10 @@ class DiaryEntry {
   final int? id;
   final String? barcode;
   final String productName;
-  final double grams;
+
+  /// Eaten amount in [unit] (grams or milliliters).
+  final double amount;
+  final NutritionUnit unit;
   final MealType mealType;
 
   /// `yyyy-MM-dd`, see `diaryDateKey`.
@@ -31,13 +36,14 @@ class DiaryEntry {
   final Nutriments per100;
 
   /// Nutrients for the eaten portion.
-  Nutriments get portion => scalePortion(per100, grams);
+  Nutriments get portion => scalePortion(per100, amount);
 
   factory DiaryEntry.fromJson(Map<String, dynamic> json) => DiaryEntry(
     id: json['id'] as int?,
     barcode: parseNullableString(json['barcode']),
     productName: json['productName'] as String,
-    grams: parseNullableDouble(json['grams']) ?? 0,
+    amount: parseNullableDouble(json['amount']) ?? 0,
+    unit: NutritionUnit.fromSymbol(json['unit'] as String?),
     mealType: MealType.fromDbValue(json['mealType'] as String),
     date: json['date'] as String,
     createdAt: DateTime.parse(json['createdAt'] as String),
@@ -50,7 +56,8 @@ class DiaryEntry {
     'id': id,
     'barcode': barcode,
     'productName': productName,
-    'grams': grams,
+    'amount': amount,
+    'unit': unit.symbol,
     'mealType': mealType.dbValue,
     'date': date,
     'createdAt': createdAt.toIso8601String(),
@@ -61,7 +68,8 @@ class DiaryEntry {
     int? id,
     String? barcode,
     String? productName,
-    double? grams,
+    double? amount,
+    NutritionUnit? unit,
     MealType? mealType,
     String? date,
     DateTime? createdAt,
@@ -70,7 +78,8 @@ class DiaryEntry {
     id: id ?? this.id,
     barcode: barcode ?? this.barcode,
     productName: productName ?? this.productName,
-    grams: grams ?? this.grams,
+    amount: amount ?? this.amount,
+    unit: unit ?? this.unit,
     mealType: mealType ?? this.mealType,
     date: date ?? this.date,
     createdAt: createdAt ?? this.createdAt,
@@ -83,7 +92,8 @@ class DiaryEntry {
       other.id == id &&
       other.barcode == barcode &&
       other.productName == productName &&
-      other.grams == grams &&
+      other.amount == amount &&
+      other.unit == unit &&
       other.mealType == mealType &&
       other.date == date &&
       other.createdAt == createdAt &&
@@ -94,7 +104,8 @@ class DiaryEntry {
     id,
     barcode,
     productName,
-    grams,
+    amount,
+    unit,
     mealType,
     date,
     createdAt,

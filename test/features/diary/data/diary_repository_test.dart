@@ -16,7 +16,7 @@ void main() {
       DiaryEntry(
         barcode: '590',
         productName: 'Jogurt',
-        grams: 150,
+        amount: 150,
         mealType: MealType.breakfast,
         date: '2026-12-03',
         createdAt: DateTime(2026, 12, 3, 8),
@@ -26,7 +26,7 @@ void main() {
     await repo.add(
       DiaryEntry(
         productName: 'Jabłko',
-        grams: 180,
+        amount: 180,
         mealType: MealType.snack,
         date: '2026-12-02',
         createdAt: DateTime(2026, 12, 2, 15),

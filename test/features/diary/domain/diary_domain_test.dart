@@ -30,7 +30,7 @@ void main() {
       id: 3,
       barcode: '590',
       productName: 'Owsianka',
-      grams: 60,
+      amount: 60,
       mealType: MealType.breakfast,
       date: '2026-12-03',
       createdAt: DateTime(2026, 12, 3, 8),

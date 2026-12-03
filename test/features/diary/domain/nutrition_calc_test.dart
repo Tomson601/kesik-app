@@ -4,9 +4,9 @@ import 'package:kesik/features/diary/domain/diary_entry.dart';
 import 'package:kesik/features/diary/domain/meal_type.dart';
 import 'package:kesik/features/diary/domain/nutrition_calc.dart';
 
-DiaryEntry entry(double grams, Nutriments per100) => DiaryEntry(
+DiaryEntry entry(double amount, Nutriments per100) => DiaryEntry(
   productName: 'x',
-  grams: grams,
+  amount: amount,
   mealType: MealType.lunch,
   date: '2026-12-03',
   createdAt: DateTime(2026, 12, 3),

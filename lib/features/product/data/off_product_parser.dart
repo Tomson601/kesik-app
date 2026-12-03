@@ -1,5 +1,6 @@
 import '../../../core/models/json_utils.dart';
 import '../../../core/models/nutriments.dart';
+import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
 
 const _kjPerKcal = 4.184;
@@ -28,7 +29,34 @@ Product? parseOffProductResponse(
         parseNullableString(product['ingredients_text']),
     imageUrl: parseNullableString(product['image_front_small_url']),
     nutriments: parseOffNutriments(product['nutriments']),
+    unit: detectOffUnit(product),
+    packageQuantity: _positive(product['product_quantity']),
+    servingQuantity: _positive(product['serving_quantity']),
   );
+}
+
+/// OFF reports `nutrition_data_per: 100g` even for drinks, so the unit is
+/// derived from the package / serving units and the beverage category.
+NutritionUnit detectOffUnit(Map<String, dynamic> product) {
+  bool isMl(Object? unit) {
+    final u = parseNullableString(unit)?.toLowerCase();
+    return u == 'ml' || u == 'l' || u == 'cl' || u == 'dl';
+  }
+
+  if (isMl(product['product_quantity_unit']) ||
+      isMl(product['serving_quantity_unit'])) {
+    return NutritionUnit.milliliters;
+  }
+  final categories = product['categories_tags'];
+  if (categories is List && categories.contains('en:beverages')) {
+    return NutritionUnit.milliliters;
+  }
+  return NutritionUnit.grams;
+}
+
+double? _positive(Object? value) {
+  final parsed = parseNullableDouble(value);
+  return (parsed == null || parsed <= 0) ? null : parsed;
 }
 
 /// Reads per-100 g values from the OFF `nutriments` object.

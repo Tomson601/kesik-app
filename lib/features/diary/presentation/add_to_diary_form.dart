@@ -6,17 +6,25 @@ import '../../../core/format.dart';
 import '../../../core/models/json_utils.dart';
 import '../../../core/models/product.dart';
 import '../../../core/strings.dart';
+import '../../../core/theme/app_theme.dart';
 import '../domain/diary_date.dart';
 import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
 import '../domain/nutrition_calc.dart';
+import '../domain/quick_portions.dart';
 import 'diary_providers.dart';
 
-/// Portion size + meal type form that adds [product] to the selected day.
+/// Amount + meal type form that adds [product] to the selected day.
 class AddToDiaryForm extends ConsumerStatefulWidget {
-  const AddToDiaryForm({super.key, required this.product, this.onAdded});
+  const AddToDiaryForm({
+    super.key,
+    required this.product,
+    this.initialMealType,
+    this.onAdded,
+  });
 
   final Product product;
+  final MealType? initialMealType;
   final VoidCallback? onAdded;
 
   @override
@@ -24,27 +32,32 @@ class AddToDiaryForm extends ConsumerStatefulWidget {
 }
 
 class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
-  static const _maxGrams = 5000.0;
+  static const _maxAmount = 5000.0;
 
-  final _gramsController = TextEditingController(text: '100');
-  late MealType _mealType = defaultMealTypeFor(DateTime.now());
+  final _amountController = TextEditingController(text: '100');
+  late MealType _mealType =
+      widget.initialMealType ?? defaultMealTypeFor(DateTime.now());
   bool _saving = false;
 
-  double? get _grams {
-    final value = parseNullableDouble(_gramsController.text);
-    if (value == null || value <= 0 || value > _maxGrams) return null;
+  double? get _amount {
+    final value = parseNullableDouble(_amountController.text);
+    if (value == null || value <= 0 || value > _maxAmount) return null;
     return value;
   }
 
   @override
   void dispose() {
-    _gramsController.dispose();
+    _amountController.dispose();
     super.dispose();
   }
 
+  void _setAmount(double amount) {
+    setState(() => _amountController.text = formatNumber(amount));
+  }
+
   Future<void> _save() async {
-    final grams = _grams;
-    if (grams == null || _saving) return;
+    final amount = _amount;
+    if (amount == null || _saving) return;
     setState(() => _saving = true);
     final product = widget.product;
     try {
@@ -54,7 +67,8 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
             DiaryEntry(
               barcode: product.barcode,
               productName: product.name ?? S.unnamedProduct,
-              grams: grams,
+              amount: amount,
+              unit: product.unit,
               mealType: _mealType,
               date: diaryDateKey(ref.read(selectedDateProvider)),
               createdAt: DateTime.now(),
@@ -72,57 +86,120 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
     }
   }
 
+  String _portionLabel(QuickPortion p) {
+    final amount = formatAmount(p.amount, widget.product.unit);
+    return switch (p.kind) {
+      QuickPortionKind.hundred => amount,
+      QuickPortionKind.serving => '${S.quickServing} · $amount',
+      QuickPortionKind.package => '${S.quickPackage} · $amount',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
-    final grams = _grams;
-    final portionKcal = grams == null
-        ? null
-        : scaleTo(widget.product.nutriments.kcal, grams);
     final theme = Theme.of(context);
+    final colors = MacroColors.of(context);
+    final product = widget.product;
+    final amount = _amount;
+    final portion = amount == null
+        ? null
+        : scalePortion(product.nutriments, amount);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final p in quickPortionsFor(product))
+              ChoiceChip(
+                label: Text(_portionLabel(p)),
+                selected: amount == p.amount,
+                onSelected: (_) => _setAmount(p.amount),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
         TextField(
-          controller: _gramsController,
+          controller: _amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
           ],
+          style: theme.textTheme.titleMedium,
           decoration: InputDecoration(
-            labelText: S.portionGrams,
-            border: const OutlineInputBorder(),
-            errorText: grams == null ? S.invalidGrams : null,
+            labelText: S.amountLabel(product.unit),
+            suffixText: product.unit.symbol,
+            errorText: amount == null ? S.invalidAmount : null,
           ),
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<MealType>(
-          initialValue: _mealType,
-          decoration: const InputDecoration(
-            labelText: S.meal,
-            border: OutlineInputBorder(),
-          ),
-          items: [
+        const SizedBox(height: 16),
+        Text(S.meal, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
             for (final type in MealType.values)
-              DropdownMenuItem(value: type, child: Text(S.mealType(type))),
+              ChoiceChip(
+                label: Text(S.mealType(type)),
+                selected: _mealType == type,
+                onSelected: (_) => setState(() => _mealType = type),
+              ),
           ],
-          onChanged: (value) {
-            if (value != null) setState(() => _mealType = value);
-          },
         ),
-        const SizedBox(height: 12),
-        Text(
-          '${S.portionPreview}: ${formatKcal(portionKcal)}',
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        if (portion != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Row(
+              children: [
+                _PortionStat(S.protein, portion.protein, colors.protein),
+                _PortionStat(S.fat, portion.fat, colors.fat),
+                _PortionStat(S.carbs, portion.carbs, colors.carbs),
+              ],
+            ),
+          ),
         FilledButton.icon(
-          onPressed: grams == null || _saving ? null : _save,
-          icon: const Icon(Icons.add),
-          label: const Text(S.addToDiary),
+          onPressed: amount == null || _saving ? null : _save,
+          icon: const Icon(Icons.add_rounded),
+          label: Text(S.addToDiaryKcal(formatKcal(portion?.kcal))),
         ),
       ],
+    );
+  }
+}
+
+class _PortionStat extends StatelessWidget {
+  const _PortionStat(this.label, this.value, this.color);
+
+  final String label;
+  final double? value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              '$label ${formatGrams(value)}',
+              style: theme.textTheme.bodySmall,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

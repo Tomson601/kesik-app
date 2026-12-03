@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/strings.dart';
+import '../../diary/domain/meal_type.dart';
 import '../../product/presentation/product_screen.dart';
 import '../domain/barcode.dart';
 import 'barcode_input_dialog.dart';
@@ -9,7 +10,10 @@ import 'barcode_input_dialog.dart';
 /// Camera barcode scanner. The camera (and its permission prompt) starts only
 /// when this screen is opened.
 class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({super.key});
+  const ScannerScreen({super.key, this.mealType});
+
+  /// Meal to preselect on the product screen.
+  final MealType? mealType;
 
   @override
   State<ScannerScreen> createState() => _ScannerScreenState();
@@ -49,7 +53,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
     _handled = true;
     _controller.stop();
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => ProductScreen(barcode: code)),
+      MaterialPageRoute<void>(
+        builder: (_) => ProductScreen(barcode: code, mealType: widget.mealType),
+      ),
     );
   }
 
@@ -64,6 +70,23 @@ class _ScannerScreenState extends State<ScannerScreen> {
       appBar: AppBar(
         title: const Text(S.scannerTitle),
         actions: [
+          ValueListenableBuilder(
+            valueListenable: _controller,
+            builder: (context, state, _) {
+              if (state.torchState == TorchState.unavailable) {
+                return const SizedBox.shrink();
+              }
+              return IconButton(
+                tooltip: S.torch,
+                icon: Icon(
+                  state.torchState == TorchState.on
+                      ? Icons.flash_on_rounded
+                      : Icons.flash_off_rounded,
+                ),
+                onPressed: _controller.toggleTorch,
+              );
+            },
+          ),
           IconButton(
             tooltip: S.enterBarcode,
             icon: const Icon(Icons.keyboard),
@@ -84,14 +107,86 @@ class _ScannerScreenState extends State<ScannerScreen> {
               onEnterManually: _enterManually,
             ),
           ),
-          const Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(padding: EdgeInsets.all(24), child: _Hint()),
+          // Hide the frame when the camera failed (error view is shown).
+          ValueListenableBuilder(
+            valueListenable: _controller,
+            builder: (context, state, _) {
+              if (state.error != null) return const SizedBox.shrink();
+              return const Stack(
+                fit: StackFit.expand,
+                children: [
+                  IgnorePointer(child: _ScanFrame()),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(padding: EdgeInsets.all(32), child: _Hint()),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
     );
   }
+}
+
+/// Dimmed overlay with a rounded window and corner marks.
+class _ScanFrame extends StatelessWidget {
+  const _ScanFrame();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _ScanFramePainter(Theme.of(context).colorScheme.primary),
+  );
+}
+
+class _ScanFramePainter extends CustomPainter {
+  _ScanFramePainter(this.accent);
+
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final width = size.width * 0.8;
+    final height = width * 0.6;
+    final window = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: size.center(Offset.zero).translate(0, -size.height * 0.05),
+        width: width,
+        height: height,
+      ),
+      const Radius.circular(24),
+    );
+    final overlay = Path()
+      ..addRect(Offset.zero & size)
+      ..addRRect(window)
+      ..fillType = PathFillType.evenOdd;
+    canvas.drawPath(overlay, Paint()..color = Colors.black54);
+
+    final corner = Paint()
+      ..color = accent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    const len = 36.0;
+    final r = window.outerRect;
+    for (final (o, dx, dy) in [
+      (r.topLeft, 1.0, 1.0),
+      (r.topRight, -1.0, 1.0),
+      (r.bottomLeft, 1.0, -1.0),
+      (r.bottomRight, -1.0, -1.0),
+    ]) {
+      final path = Path()
+        ..moveTo(o.dx, o.dy + dy * len)
+        ..lineTo(o.dx, o.dy + dy * 12)
+        ..quadraticBezierTo(o.dx, o.dy, o.dx + dx * 12, o.dy)
+        ..lineTo(o.dx + dx * len, o.dy);
+      canvas.drawPath(path, corner);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScanFramePainter old) => old.accent != accent;
 }
 
 class _Hint extends StatelessWidget {
@@ -102,10 +197,10 @@ class _Hint extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.black54,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Text(S.scannerHint, style: TextStyle(color: Colors.white)),
       ),
     );

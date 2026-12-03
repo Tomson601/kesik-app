@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
 import '../../../core/strings.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/calorie_ring.dart';
+import '../../../core/widgets/macro_progress.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import '../../settings/presentation/about_screen.dart';
 import '../domain/diary_date.dart';
@@ -11,77 +14,128 @@ import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
 import '../domain/nutrition_calc.dart';
 import 'diary_providers.dart';
+import 'week_strip.dart';
 
 class DiaryScreen extends ConsumerWidget {
   const DiaryScreen({super.key});
+
+  static void openScanner(BuildContext context, [MealType? mealType]) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ScannerScreen(mealType: mealType),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final date = ref.watch(selectedDateProvider);
     final entries = ref.watch(diaryEntriesProvider);
     final today = dateOnly(DateTime.now());
-    final notifier = ref.read(selectedDateProvider.notifier);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(dayLabel(date, today)),
-        actions: [
-          IconButton(
-            tooltip: S.previousDay,
-            icon: const Icon(Icons.chevron_left),
-            onPressed: notifier.previous,
-          ),
-          IconButton(
-            tooltip: S.nextDay,
-            icon: const Icon(Icons.chevron_right),
-            onPressed: date.isBefore(today) ? notifier.next : null,
-          ),
-          PopupMenuButton<void>(
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                child: const Text(S.about),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const ScannerScreen())),
-        icon: const Icon(Icons.qr_code_scanner),
+        onPressed: () => openScanner(context),
+        icon: const Icon(Icons.qr_code_scanner_rounded),
         label: const Text(S.scan),
       ),
-      body: entries.when(
-        data: (list) => _DiaryBody(entries: list),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(S.diaryLoadError),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => ref.invalidate(diaryEntriesProvider),
-                child: const Text(S.retry),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            dayLabel(date, today),
+                            style: theme.textTheme.headlineMedium,
+                          ),
+                          Text(
+                            DateFormat('EEEE, d MMMM', 'pl_PL').format(date),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuButton<void>(
+                      tooltip: S.menu,
+                      icon: const Icon(Icons.more_vert_rounded),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          child: const Text(S.about),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AboutScreen(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
+              sliver: SliverToBoxAdapter(child: WeekStrip()),
+            ),
+            ...switch (entries) {
+              AsyncData(:final value) => _content(value),
+              AsyncError() => [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(S.diaryLoadError),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: () => ref.invalidate(diaryEntriesProvider),
+                          child: const Text(S.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              _ => [
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+            },
+          ],
         ),
       ),
     );
   }
+
+  List<Widget> _content(List<DiaryEntry> entries) => [
+    SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      sliver: SliverToBoxAdapter(child: _DiaryBody(entries: entries)),
+    ),
+  ];
 }
 
-/// "Dziś", "Wczoraj" or e.g. "poniedziałek, 1 grudnia".
+/// "Dziś", "Wczoraj" or e.g. "poniedziałek".
 String dayLabel(DateTime date, DateTime today) {
   final diff = today.difference(dateOnly(date)).inDays;
   if (diff == 0) return S.today;
   if (diff == 1) return S.yesterday;
-  return DateFormat('EEEE, d MMMM', 'pl_PL').format(date);
+  final weekday = DateFormat('EEEE', 'pl_PL').format(date);
+  return weekday[0].toUpperCase() + weekday.substring(1);
 }
 
 class _DiaryBody extends ConsumerStatefulWidget {
@@ -128,57 +182,105 @@ class _DiaryBodyState extends ConsumerState<_DiaryBody> {
     final entries = widget.entries
         .where((e) => !_removedIds.contains(e.id))
         .toList();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SummaryCard(summary: NutritionSummary.of(entries)),
-        const SizedBox(height: 8),
-        for (final type in MealType.values)
-          _MealSection(
+        for (final type in MealType.values) ...[
+          const SizedBox(height: 12),
+          _MealCard(
             type: type,
             entries: entries.where((e) => e.mealType == type).toList(),
             onDelete: _delete,
           ),
+        ],
       ],
     );
   }
 }
 
+/// Day totals: calorie ring + macro bars. Goals are optional.
 class SummaryCard extends StatelessWidget {
-  const SummaryCard({super.key, required this.summary});
+  const SummaryCard({
+    super.key,
+    required this.summary,
+    this.kcalGoal,
+    this.proteinGoal,
+    this.fatGoal,
+    this.carbsGoal,
+  });
 
   final NutritionSummary summary;
+  final double? kcalGoal;
+  final double? proteinGoal;
+  final double? fatGoal;
+  final double? carbsGoal;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = MacroColors.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(S.daySummary, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(
-              formatKcal(summary.kcal.value),
-              style: theme.textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 12),
             Row(
               children: [
-                _Macro(label: S.protein, total: summary.protein),
-                _Macro(label: S.fat, total: summary.fat),
-                _Macro(label: S.carbs, total: summary.carbs),
+                CalorieRing(
+                  eaten: summary.kcal.value ?? 0,
+                  goal: kcalGoal,
+                  size: 148,
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    children: [
+                      MacroProgress(
+                        label: S.protein,
+                        value: summary.protein.value,
+                        goal: proteinGoal,
+                        color: colors.protein,
+                      ),
+                      const SizedBox(height: 12),
+                      MacroProgress(
+                        label: S.fat,
+                        value: summary.fat.value,
+                        goal: fatGoal,
+                        color: colors.fat,
+                      ),
+                      const SizedBox(height: 12),
+                      MacroProgress(
+                        label: S.carbs,
+                        value: summary.carbs.value,
+                        goal: carbsGoal,
+                        color: colors.carbs,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
             if (summary.isPartial) ...[
-              const SizedBox(height: 12),
-              Text(
-                S.partialData,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.outline,
-                ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: theme.colorScheme.outline,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      S.partialData,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.outline,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ],
@@ -188,29 +290,15 @@ class SummaryCard extends StatelessWidget {
   }
 }
 
-class _Macro extends StatelessWidget {
-  const _Macro({required this.label, required this.total});
+IconData mealIcon(MealType type) => switch (type) {
+  MealType.breakfast => Icons.free_breakfast_outlined,
+  MealType.lunch => Icons.lunch_dining_outlined,
+  MealType.dinner => Icons.dinner_dining_outlined,
+  MealType.snack => Icons.cookie_outlined,
+};
 
-  final String label;
-  final MacroTotal total;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: theme.textTheme.bodySmall),
-          Text(formatGrams(total.value), style: theme.textTheme.titleMedium),
-        ],
-      ),
-    );
-  }
-}
-
-class _MealSection extends StatelessWidget {
-  const _MealSection({
+class _MealCard extends StatelessWidget {
+  const _MealCard({
     required this.type,
     required this.entries,
     required this.onDelete,
@@ -224,54 +312,120 @@ class _MealSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final kcal = NutritionSummary.of(entries).kcal.value;
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
+    final subtitle = entries.isEmpty
+        ? S.emptyMeal
+        : '${formatKcal(kcal)} · ${S.itemsCount(entries.length)}';
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  S.mealType(type),
-                  style: theme.textTheme.titleMedium,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    mealIcon(type),
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
                 ),
-              ),
-              if (entries.isNotEmpty)
-                Text(formatKcal(kcal), style: theme.textTheme.bodyMedium),
-            ],
-          ),
-          if (entries.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                S.emptyMeal,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.outline,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        S.mealType(type),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                IconButton.filledTonal(
+                  tooltip: S.add,
+                  icon: const Icon(Icons.add_rounded),
+                  onPressed: () => DiaryScreen.openScanner(context, type),
+                ),
+              ],
             ),
-          for (final entry in entries)
+          ),
+          for (final entry in entries) ...[
+            const Divider(indent: 16, endIndent: 16),
             Dismissible(
               key: ValueKey(entry.id),
               direction: DismissDirection.endToStart,
               background: Container(
                 alignment: Alignment.centerRight,
-                padding: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.only(right: 20),
                 color: theme.colorScheme.errorContainer,
                 child: Icon(
-                  Icons.delete_outline,
+                  Icons.delete_outline_rounded,
                   color: theme.colorScheme.onErrorContainer,
                 ),
               ),
               onDismissed: (_) => onDelete(entry),
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(entry.productName),
-                subtitle: Text(formatGrams(entry.grams)),
-                trailing: Text(formatKcal(entry.portion.kcal)),
-              ),
+              child: _EntryTile(entry: entry),
             ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _EntryTile extends StatelessWidget {
+  const _EntryTile({required this.entry});
+
+  final DiaryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = entry.portion;
+    String macro(String letter, double? v) =>
+        '$letter ${v == null ? '–' : formatInteger(v)}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.productName,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  '${formatAmount(entry.amount, entry.unit)} · '
+                  '${macro('B', p.protein)}  ${macro('T', p.fat)}  '
+                  '${macro('W', p.carbs)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(formatKcal(p.kcal), style: theme.textTheme.titleSmall),
         ],
       ),
     );
