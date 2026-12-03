@@ -7,6 +7,10 @@ import 'package:kesik/core/models/nutriments.dart';
 import 'package:kesik/features/diary/domain/diary_entry.dart';
 import 'package:kesik/features/diary/domain/meal_type.dart';
 import 'package:kesik/features/diary/presentation/diary_providers.dart';
+import 'package:kesik/features/profile/domain/user_profile.dart';
+import 'package:kesik/features/profile/presentation/profile_providers.dart';
+
+import 'helpers/fake_profile_repository.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pl_PL'));
@@ -31,7 +35,22 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [diaryEntriesProvider.overrideWith((ref) async => entries)],
+        overrides: [
+          diaryEntriesProvider.overrideWith((ref) async => entries),
+          profileRepositoryProvider.overrideWith(
+            (ref) async => FakeProfileRepository(
+              const UserProfile(
+                goal: GoalType.lose,
+                goals: DailyGoals(
+                  kcal: 2000,
+                  protein: 120,
+                  fat: 60,
+                  carbs: 240,
+                ),
+              ),
+            ),
+          ),
+        ],
         child: const KesikApp(),
       ),
     );
@@ -44,5 +63,25 @@ void main() {
     expect(find.text('Nic nie dodano'), findsNWidgets(3));
     expect(find.text('122 kcal · 1 produkt'), findsOneWidget);
     expect(find.text('Skanuj'), findsOneWidget);
+    // Goal: 2000 - 122 = 1878 kcal left, macro bars against targets.
+    expect(find.text('1878'), findsOneWidget);
+    expect(find.text('kcal zostało'), findsOneWidget);
+    expect(find.text('9 / 120 g'), findsOneWidget);
+  });
+
+  testWidgets('first run shows the onboarding', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          diaryEntriesProvider.overrideWith((ref) async => <DiaryEntry>[]),
+          profileRepositoryProvider.overrideWith(
+            (ref) async => FakeProfileRepository(),
+          ),
+        ],
+        child: const KesikApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Witaj w Kęsiku'), findsOneWidget);
   });
 }

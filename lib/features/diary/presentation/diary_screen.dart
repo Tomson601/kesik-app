@@ -7,6 +7,8 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/calorie_ring.dart';
 import '../../../core/widgets/macro_progress.dart';
+import '../../profile/presentation/onboarding_screen.dart';
+import '../../profile/presentation/profile_providers.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import '../../settings/presentation/about_screen.dart';
 import '../domain/diary_date.dart';
@@ -70,6 +72,16 @@ class DiaryScreen extends ConsumerWidget {
                       tooltip: S.menu,
                       icon: const Icon(Icons.more_vert_rounded),
                       itemBuilder: (context) => [
+                        PopupMenuItem(
+                          child: const Text(S.goalAndProfile),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => OnboardingScreen(
+                                initial: ref.read(profileProvider).value,
+                              ),
+                            ),
+                          ),
+                        ),
                         PopupMenuItem(
                           child: const Text(S.about),
                           onTap: () => Navigator.of(context).push(
@@ -179,13 +191,20 @@ class _DiaryBodyState extends ConsumerState<_DiaryBody> {
 
   @override
   Widget build(BuildContext context) {
+    final goals = ref.watch(dailyGoalsProvider);
     final entries = widget.entries
         .where((e) => !_removedIds.contains(e.id))
         .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SummaryCard(summary: NutritionSummary.of(entries)),
+        SummaryCard(
+          summary: NutritionSummary.of(entries),
+          kcalGoal: goals?.kcal,
+          proteinGoal: goals?.protein,
+          fatGoal: goals?.fat,
+          carbsGoal: goals?.carbs,
+        ),
         for (final type in MealType.values) ...[
           const SizedBox(height: 12),
           _MealCard(

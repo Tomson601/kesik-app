@@ -47,6 +47,26 @@ const List<List<String>> migrations = [
     // again with unit and package data.
     'DELETE FROM products',
   ],
+  // v3: single-row user profile with daily goals.
+  [
+    '''
+    CREATE TABLE user_profile (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      goal TEXT NOT NULL,
+      pace TEXT NOT NULL,
+      sex TEXT NOT NULL,
+      birth_year INTEGER,
+      height_cm REAL,
+      weight_kg REAL,
+      activity TEXT NOT NULL,
+      kcal_goal REAL,
+      protein_goal REAL,
+      fat_goal REAL,
+      carbs_goal REAL,
+      updated_at INTEGER NOT NULL
+    )
+    ''',
+  ],
 ];
 
 int get schemaVersion => migrations.length;
