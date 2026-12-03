@@ -9,7 +9,7 @@ abstract interface class ProductLocalSource {
   Future<Product?> find(String barcode);
 
   /// Saves [product]. Open Food Facts data never replaces a user product
-  /// with the same barcode.
+  /// (or recipe) with the same id.
   Future<void> save(Product product);
 }
 
@@ -47,8 +47,8 @@ class SqfliteProductLocalSource implements ProductLocalSource {
           limit: 1,
         );
         if (existing.isNotEmpty &&
-            ProductSource.fromName(existing.single['source'] as String?) ==
-                ProductSource.user) {
+            ProductSource.fromName(existing.single['source'] as String?) !=
+                ProductSource.off) {
           return;
         }
       }

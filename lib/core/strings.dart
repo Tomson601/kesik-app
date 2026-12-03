@@ -31,14 +31,21 @@ abstract final class S {
   static const previousWeek = 'Poprzedni tydzień';
   static const nextWeek = 'Następny tydzień';
 
-  static String itemsCount(int n) {
-    if (n == 1) return '1 produkt';
+  static String itemsCount(int n) =>
+      _plural(n, 'produkt', 'produkty', 'produktów');
+
+  static String ingredientsCount(int n) =>
+      _plural(n, 'składnik', 'składniki', 'składników');
+
+  /// Polish plural: 1 produkt, 2–4 produkty (not 12–14), 5+ produktów.
+  static String _plural(int n, String one, String few, String many) {
+    if (n == 1) return '1 $one';
     final lastTwo = n % 100;
     final last = n % 10;
     if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) {
-      return '$n produkty';
+      return '$n $few';
     }
-    return '$n produktów';
+    return '$n $many';
   }
 
   static const daySummary = 'Podsumowanie dnia';
@@ -126,6 +133,39 @@ abstract final class S {
   static String deleteProductConfirm(String name) =>
       'Usunąć „$name”? Wpisy w dzienniku zostaną bez zmian.';
 
+  // Recipes
+  static const myRecipes = 'Moje dania';
+  static const myRecipesEmpty =
+      'Nie masz jeszcze własnych dań. Dodaj przepis, a Kęsik policzy kalorie '
+      'na 100 g i na porcję.';
+  static const newRecipe = 'Nowe danie';
+  static const editRecipe = 'Edytuj danie';
+  static const recipeNameField = 'Nazwa dania';
+  static const recipeBadge = 'Danie';
+  static const recipeIngredients = 'Składniki';
+  static const addIngredient = 'Dodaj składnik';
+  static const noIngredients = 'Dodaj co najmniej jeden składnik.';
+  static const pickIngredient = 'Wybierz składnik';
+  static const cookedWeightField = 'Waga po ugotowaniu (g)';
+  static String cookedWeightHint(String raw) =>
+      'Zważ gotowe danie. Puste pole = suma składników ($raw).';
+  static const servingsField = 'Liczba porcji (opcjonalnie)';
+  static const recipeValues = 'Wartości odżywcze';
+  static const per100g = '100 g';
+  static const perServing = 'Porcja';
+  static const wholeDish = 'Całość';
+  static const recipePartial =
+      'Niektóre składniki nie mają pełnych danych, wartości mogą być '
+      'zaniżone.';
+  static const recipeSaved = 'Zapisano danie';
+  static const recipeDeleted = 'Usunięto danie';
+  static const deleteRecipe = 'Usuń danie';
+  static String deleteRecipeConfirm(String name) =>
+      'Usunąć „$name”? Wpisy w dzienniku zostaną bez zmian.';
+  static const removeIngredient = 'Usuń składnik';
+  static String invalidRecipeNumber(num max) => 'Podaj wartość od 0 do $max.';
+  static const scanError = 'Nie udało się pobrać produktu.';
+
   static String fieldError(ProductFieldError error, {num? max}) =>
       switch (error) {
         ProductFieldError.required => 'To pole jest wymagane.',
@@ -145,6 +185,7 @@ abstract final class S {
   static const portionPreview = 'W tej porcji';
   static const quickServing = 'Porcja';
   static const quickPackage = 'Opakowanie';
+  static const quickWhole = 'Całość';
   static String addToDiaryKcal(String kcal) => 'Dodaj · $kcal';
   static const addedToDiary = 'Dodano do dziennika';
   static const portionCount = 'Liczba porcji';

@@ -9,16 +9,21 @@ import '../../../core/strings.dart';
 import '../../diary/domain/meal_type.dart';
 import '../../product/presentation/product_form_screen.dart';
 import '../../product/presentation/product_image.dart';
+import '../../product/presentation/product_providers.dart';
 import '../../product/presentation/product_screen.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import 'search_providers.dart';
 
 /// Offline product search (cache + bundled DB) with a shortcut to the
 /// barcode scanner.
+///
+/// With [pickMode] (recipe ingredients) the screen pops with the chosen
+/// [Product] instead of opening it.
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key, this.mealType});
+  const SearchScreen({super.key, this.mealType, this.pickMode = false});
 
   final MealType? mealType;
+  final bool pickMode;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -45,6 +50,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _open(Product product) {
+    if (widget.pickMode) {
+      Navigator.of(context).pop(product);
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
@@ -53,27 +62,54 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Future<void> _addOwn() async {
+  Future<void> _addOwn({String? barcode}) async {
     final navigator = Navigator.of(context);
     final result = await navigator.push<Object?>(
-      MaterialPageRoute(builder: (_) => const ProductFormScreen()),
+      MaterialPageRoute(builder: (_) => ProductFormScreen(barcode: barcode)),
     );
     if (result is Product && mounted) _open(result);
   }
 
-  void _scan() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ScannerScreen(mealType: widget.mealType),
+  Future<void> _scan() async {
+    if (!widget.pickMode) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ScannerScreen(mealType: widget.mealType),
+        ),
+      );
+      return;
+    }
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => const ScannerScreen(returnBarcode: true),
       ),
     );
+    if (code == null || !mounted) return;
+    try {
+      final repository = await ref.read(productRepositoryProvider.future);
+      final product = await repository.getByBarcode(code);
+      if (mounted) _open(product);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(S.scanError),
+          action: SnackBarAction(
+            label: S.addManually,
+            onPressed: () => _addOwn(barcode: code),
+          ),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final results = ref.watch(productSearchProvider(_query));
-    final title = widget.mealType == null
+    final title = widget.pickMode
+        ? S.pickIngredient
+        : widget.mealType == null
         ? S.searchTitle
         : '${S.searchTitle} · ${S.mealType(widget.mealType!)}';
 
@@ -178,6 +214,7 @@ class _ResultTile extends StatelessWidget {
     final theme = Theme.of(context);
     final subtitle = [
       if (product.isUserProduct) S.ownBadge,
+      if (product.isRecipe) S.recipeBadge,
       if (product.brand != null) product.brand!,
       S.per100Short(product.unit),
     ].join(' · ');

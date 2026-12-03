@@ -9,6 +9,8 @@ import '../../../core/strings.dart';
 import '../../../core/widgets/macro_donut.dart';
 import '../../diary/domain/meal_type.dart';
 import '../../diary/presentation/add_to_diary_form.dart';
+import '../../recipes/presentation/recipe_editor_screen.dart';
+import '../../recipes/presentation/recipe_providers.dart';
 import 'nutriments_table.dart';
 import 'product_form_screen.dart';
 import 'product_image.dart';
@@ -32,9 +34,11 @@ class ProductScreen extends ConsumerWidget {
         actions: [
           if (loaded != null)
             IconButton(
-              tooltip: loaded.isUserProduct ? S.edit : S.correctData,
+              tooltip: loaded.source == ProductSource.off
+                  ? S.correctData
+                  : S.edit,
               icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _edit(context, loaded),
+              onPressed: () => _edit(context, ref, loaded),
             ),
         ],
       ),
@@ -50,12 +54,27 @@ class ProductScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _edit(BuildContext context, Product product) async {
-    final result = await Navigator.of(context).push<Object?>(
-      MaterialPageRoute(builder: (_) => ProductFormScreen(initial: product)),
+  Future<void> _edit(
+    BuildContext context,
+    WidgetRef ref,
+    Product product,
+  ) async {
+    final navigator = Navigator.of(context);
+    final Widget editor;
+    if (product.isRecipe) {
+      final repository = await ref.read(recipeRepositoryProvider.future);
+      final recipe = await repository.find(product.barcode);
+      if (recipe == null) return;
+      editor = RecipeEditorScreen(initial: recipe);
+    } else {
+      editor = ProductFormScreen(initial: product);
+    }
+    final result = await navigator.push<Object?>(
+      MaterialPageRoute(builder: (_) => editor),
     );
-    if (result == ProductFormScreen.deleted && context.mounted) {
-      Navigator.of(context).pop();
+    if (result == ProductFormScreen.deleted ||
+        result == RecipeEditorScreen.deleted) {
+      navigator.pop();
     }
   }
 
@@ -85,10 +104,11 @@ class _ProductDetails extends StatelessWidget {
         _Header(product: product),
         const SizedBox(height: 16),
         _NutritionCard(product: product),
+        if (product.isRecipe) _RecipePartialNote(recipeId: product.barcode),
         if (product.ingredients != null) ...[
           const SizedBox(height: 16),
           _SectionCard(
-            title: S.ingredients,
+            title: product.isRecipe ? S.recipeIngredients : S.ingredients,
             child: Text(
               product.ingredients!,
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
@@ -111,6 +131,29 @@ class _ProductDetails extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Warns when some recipe ingredients miss values.
+class _RecipePartialNote extends ConsumerWidget {
+  const _RecipePartialNote({required this.recipeId});
+
+  final String recipeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final partial = ref.watch(recipeProvider(recipeId)).value?.isPartial;
+    if (partial != true) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+      child: Text(
+        S.recipePartial,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }
@@ -158,11 +201,15 @@ class _Header extends StatelessWidget {
                 children: [
                   if (product.isUserProduct)
                     const _Tag(Icons.person_outline_rounded, S.ownBadge),
+                  if (product.isRecipe)
+                    const _Tag(Icons.soup_kitchen_outlined, S.recipeBadge),
                   if (isRealBarcode(product.barcode))
                     _Tag(Icons.qr_code_2_rounded, product.barcode),
                   if (product.packageQuantity != null)
                     _Tag(
-                      Icons.inventory_2_outlined,
+                      product.isRecipe
+                          ? Icons.scale_outlined
+                          : Icons.inventory_2_outlined,
                       formatAmount(product.packageQuantity, product.unit),
                     ),
                 ],

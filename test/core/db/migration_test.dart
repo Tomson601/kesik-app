@@ -95,6 +95,9 @@ void main() {
       final rows = await db.query('products');
       expect(rows.single['name'], 'Cached', reason: 'cache is kept');
       expect(rows.single['source'], 'off');
+      // v5 recipe tables exist.
+      expect(await db.query('recipes'), isEmpty);
+      expect(await db.query('recipe_items'), isEmpty);
     },
   );
 }

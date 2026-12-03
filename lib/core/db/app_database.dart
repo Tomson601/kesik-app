@@ -72,6 +72,35 @@ const List<List<String>> migrations = [
     "ALTER TABLE products ADD COLUMN source TEXT NOT NULL DEFAULT 'off'",
     'CREATE INDEX idx_products_source ON products(source)',
   ],
+  // v5: user recipes. Each recipe also has a row in products
+  // (source = 'recipe') with values per 100 g, used by search and diary.
+  [
+    '''
+    CREATE TABLE recipes (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      cooked_weight REAL,
+      servings REAL,
+      updated_at INTEGER NOT NULL
+    )
+    ''',
+    '''
+    CREATE TABLE recipe_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      recipe_id TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      barcode TEXT,
+      product_name TEXT NOT NULL,
+      amount REAL NOT NULL,
+      unit TEXT NOT NULL DEFAULT 'g',
+      kcal_100 REAL,
+      protein_100 REAL,
+      fat_100 REAL,
+      carbs_100 REAL
+    )
+    ''',
+    'CREATE INDEX idx_recipe_items_recipe ON recipe_items(recipe_id)',
+  ],
 ];
 
 int get schemaVersion => migrations.length;

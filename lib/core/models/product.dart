@@ -36,6 +36,8 @@ class Product {
 
   bool get isUserProduct => source == ProductSource.user;
 
+  bool get isRecipe => source == ProductSource.recipe;
+
   factory Product.fromJson(Map<String, dynamic> json) => Product(
     barcode: json['barcode'] as String,
     name: parseNullableString(json['name']),

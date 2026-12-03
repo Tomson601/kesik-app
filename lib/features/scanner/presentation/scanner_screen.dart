@@ -10,10 +10,13 @@ import 'barcode_input_dialog.dart';
 /// Camera barcode scanner. The camera (and its permission prompt) starts only
 /// when this screen is opened.
 class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({super.key, this.mealType});
+  const ScannerScreen({super.key, this.mealType, this.returnBarcode = false});
 
   /// Meal to preselect on the product screen.
   final MealType? mealType;
+
+  /// Pop with the scanned barcode instead of opening the product.
+  final bool returnBarcode;
 
   @override
   State<ScannerScreen> createState() => _ScannerScreenState();
@@ -52,6 +55,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
     if (_handled) return;
     _handled = true;
     _controller.stop();
+    if (widget.returnBarcode) {
+      Navigator.of(context).pop(code);
+      return;
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => ProductScreen(barcode: code, mealType: widget.mealType),

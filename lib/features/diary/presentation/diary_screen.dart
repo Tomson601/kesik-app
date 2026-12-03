@@ -10,6 +10,7 @@ import '../../../core/widgets/macro_progress.dart';
 import '../../product/presentation/my_products_screen.dart';
 import '../../product/presentation/product_image.dart';
 import '../../profile/presentation/onboarding_screen.dart';
+import '../../recipes/presentation/my_recipes_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import '../../search/presentation/search_screen.dart';
@@ -101,6 +102,14 @@ class DiaryScreen extends ConsumerWidget {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const MyProductsScreen(),
+                            ),
+                          ),
+                        ),
+                        PopupMenuItem(
+                          child: const Text(S.myRecipes),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const MyRecipesScreen(),
                             ),
                           ),
                         ),

@@ -106,7 +106,8 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
     return switch (p.kind) {
       QuickPortionKind.hundred => amount,
       QuickPortionKind.serving => '${S.quickServing} · $amount',
-      QuickPortionKind.package => '${S.quickPackage} · $amount',
+      QuickPortionKind.package =>
+        '${widget.product.isRecipe ? S.quickWhole : S.quickPackage} · $amount',
     };
   }
 
