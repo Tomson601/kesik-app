@@ -6,6 +6,8 @@
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Kęsik odczytuje wartości odżywcze ze zdjęcia etykiety.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>Kamera jest potrzebna do skanowania kodów kreskowych produktów.</string>
 		<key>CFBundleDisplayName</key>

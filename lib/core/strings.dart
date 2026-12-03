@@ -135,6 +135,24 @@ abstract final class S {
   static String deleteProductConfirm(String name) =>
       'Usunąć „$name”? Wpisy w dzienniku zostaną bez zmian.';
 
+  // Label OCR
+  static const scanLabel = 'Skanuj etykietę';
+  static const scanLabelHint =
+      'Zrób zdjęcie tabeli wartości odżywczych, a Kęsik wypełni pola.';
+  static const takePhoto = 'Zrób zdjęcie';
+  static const chooseFromGallery = 'Wybierz z galerii';
+  static const recognizing = 'Odczytuję etykietę…';
+  static const labelNothingFound =
+      'Nie udało się odczytać wartości. Zrób zdjęcie samej tabeli: prosto, z '
+      'bliska i w dobrym świetle.';
+  static String labelFilled(int n) =>
+      'Uzupełniono $n z 4 wartości. Sprawdź je przed zapisem.';
+  static const fromLabel = 'Z etykiety, sprawdź';
+  static const labelCameraDenied =
+      'Brak dostępu do aparatu. Zezwól na niego w ustawieniach telefonu albo '
+      'wybierz zdjęcie z galerii.';
+  static const labelError = 'Nie udało się odczytać zdjęcia.';
+
   // Recipes
   static const myRecipes = 'Moje dania';
   static const myRecipesEmpty =

@@ -2,9 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
 import '../../../core/strings.dart';
+import '../../label_ocr/presentation/scan_label.dart';
 import '../domain/product_draft.dart';
 import 'product_providers.dart';
 
@@ -45,6 +47,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   bool _submitted = false;
   bool _saving = false;
+
+  /// Fields filled from a label photo and not edited since.
+  final _fromLabel = <ProductField>{};
 
   bool get _editing => widget.initial != null;
 
@@ -103,6 +108,24 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     }
   }
 
+  Future<void> _scanLabel() async {
+    final result = await scanNutritionLabel(context, ref);
+    if (result == null || !mounted) return;
+    final n = result.nutriments;
+    setState(() {
+      for (final (field, controller, value) in [
+        (ProductField.kcal, _kcal, n.kcal),
+        (ProductField.protein, _protein, n.protein),
+        (ProductField.fat, _fat, n.fat),
+        (ProductField.carbs, _carbs, n.carbs),
+      ]) {
+        if (value == null) continue;
+        controller.text = formatNumber(value);
+        _fromLabel.add(field);
+      }
+    });
+  }
+
   Future<void> _delete() async {
     final product = widget.initial!;
     final confirmed = await confirmDeleteProduct(context, product);
@@ -150,9 +173,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       decoration: InputDecoration(
         labelText: label,
         suffixText: suffix,
+        helperText: _fromLabel.contains(field) ? S.fromLabel : null,
         errorText: _error(errors, field, controller, max: max),
       ),
-      onChanged: (_) => setState(() {}),
+      onChanged: (_) => setState(() => _fromLabel.remove(field)),
     );
 
     return Scaffold(
@@ -228,6 +252,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             _FormCard(
               title: S.per100(_unit),
               children: [
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : _scanLabel,
+                  icon: const Icon(Icons.document_scanner_outlined),
+                  label: const Text(S.scanLabel),
+                ),
                 number(
                   _kcal,
                   S.kcalField,
