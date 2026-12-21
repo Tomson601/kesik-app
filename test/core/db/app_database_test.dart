@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kesik/core/db/app_database.dart';
+import 'package:kesik/features/settings/data/data_maintenance.dart';
 
 import '../../helpers/test_database.dart';
 
@@ -15,5 +16,14 @@ void main() {
     );
     final names = tables.map((r) => r['name']).toSet();
     expect(names, containsAll(['products', 'diary_entries']));
+  });
+
+  test('every table cleared by "delete all data" exists', () async {
+    final db = await openTestDatabase();
+    addTearDown(db.close);
+    final tables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    );
+    expect(tables.map((r) => r['name']).toSet(), containsAll(userDataTables));
   });
 }

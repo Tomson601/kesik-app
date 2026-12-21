@@ -18,11 +18,7 @@ class RemindersScreen extends ConsumerWidget {
     ReminderSettings current,
     ReminderSettings next,
   ) async {
-    final enabling =
-        (next.meals && !current.meals) ||
-        (next.planTomorrow && !current.planTomorrow) ||
-        (next.weighIn && !current.weighIn);
-    if (enabling) {
+    if (current.enables(next)) {
       final messenger = ScaffoldMessenger.of(context);
       final granted = await ref
           .read(reminderServiceProvider)
@@ -162,7 +158,125 @@ class RemindersScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.water_drop_outlined),
+                  title: const Text(S.waterReminder),
+                  subtitle: Text(
+                    S.waterReminderHint(settings.hydration.goalMl),
+                  ),
+                  value: r.water,
+                  onChanged: (on) => set(r.copyWith(water: on)),
+                ),
+                timeTile(
+                  S.waterFrom,
+                  r.waterFrom,
+                  (m) => r.copyWith(
+                    waterFrom: m,
+                    waterTo: m > r.waterTo ? m : null,
+                  ),
+                  enabled: r.water,
+                ),
+                timeTile(
+                  S.waterTo,
+                  r.waterTo,
+                  (m) => r.copyWith(
+                    waterTo: m,
+                    waterFrom: m < r.waterFrom ? m : null,
+                  ),
+                  enabled: r.water,
+                ),
+                ListTile(
+                  enabled: r.water,
+                  contentPadding: const EdgeInsets.only(left: 32, right: 16),
+                  title: const Text(S.waterEvery),
+                  trailing: DropdownButton<int>(
+                    value: r.waterEvery,
+                    underline: const SizedBox.shrink(),
+                    onChanged: r.water
+                        ? (m) => set(r.copyWith(waterEvery: m))
+                        : null,
+                    items: [
+                      for (final m in waterIntervalChoices)
+                        DropdownMenuItem(
+                          value: m,
+                          child: Text(S.intervalName(m)),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.medication_outlined),
+                  title: const Text(S.creatineReminder),
+                  subtitle: const Text(S.creatineReminderHint),
+                  value: r.creatine,
+                  onChanged: (on) => set(r.copyWith(creatine: on)),
+                ),
+                timeTile(
+                  S.reminderTime,
+                  r.creatineTime,
+                  (m) => r.copyWith(creatineTime: m),
+                  enabled: r.creatine,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.egg_alt_outlined),
+                  title: const Text(S.proteinReminder),
+                  subtitle: const Text(S.proteinReminderHint),
+                  value: r.protein,
+                  onChanged: (on) => set(r.copyWith(protein: on)),
+                ),
+                timeTile(
+                  S.reminderTime,
+                  r.proteinTime,
+                  (m) => r.copyWith(proteinTime: m),
+                  enabled: r.protein,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.fitness_center_outlined),
+                  title: const Text(S.workoutReminder),
+                  subtitle: const Text(S.workoutReminderHint),
+                  value: r.workout,
+                  onChanged: (on) => set(r.copyWith(workout: on)),
+                ),
+                timeTile(
+                  S.reminderTime,
+                  r.workoutTime,
+                  (m) => r.copyWith(workoutTime: m),
+                  enabled: r.workout,
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
+          ListTile(
+            leading: const Icon(Icons.watch_outlined),
+            title: const Text(S.watchTitle),
+            subtitle: const Text(S.watchBody),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(

@@ -3,7 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database_provider.dart';
 import '../../diary/domain/meal_type.dart';
+import '../../calendar/presentation/calendar_providers.dart';
 import '../../diary/presentation/diary_providers.dart';
+import '../../planner/presentation/planner_providers.dart';
+import '../../stats/presentation/stats_providers.dart';
+import '../../tracking/presentation/tracking_providers.dart';
+import '../../training/presentation/training_providers.dart';
 import '../../product/presentation/product_providers.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../recipes/presentation/recipe_providers.dart';
@@ -11,6 +16,7 @@ import '../../search/presentation/search_providers.dart';
 import '../data/data_maintenance.dart';
 import '../data/settings_repository.dart';
 import '../../reminders/domain/reminder_settings.dart';
+import '../../tracking/domain/tracking.dart';
 import '../domain/app_settings.dart';
 
 final settingsRepositoryProvider = FutureProvider<SettingsRepository>(
@@ -39,6 +45,9 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
 
   Future<void> setReminders(ReminderSettings reminders) =>
       _update((s) => s.copyWith(reminders: reminders));
+
+  Future<void> setHydration(HydrationSettings hydration) =>
+      _update((s) => s.copyWith(hydration: hydration));
 
   /// Applies the change at once, then saves it.
   Future<void> _update(AppSettings Function(AppSettings) change) async {
@@ -76,15 +85,32 @@ class DataController {
 
   Future<void> deleteAll() async {
     await deleteAllData(await _ref.read(databaseProvider.future));
-    _ref
-      ..invalidate(diaryEntriesProvider)
-      ..invalidate(userProductsProvider)
-      ..invalidate(recipesProvider)
-      ..invalidate(productSearchProvider)
-      ..invalidate(settingsProvider)
-      // Last: with no profile the app shows the onboarding again.
-      ..invalidate(profileProvider);
+    refreshUserData(_ref);
   }
 }
+
+/// Reloads everything read from user tables, after deleting or restoring
+/// all data.
+void refreshUserData(Ref ref) => ref
+  ..invalidate(diaryEntriesProvider)
+  ..invalidate(userProductsProvider)
+  ..invalidate(recipesProvider)
+  ..invalidate(productSearchProvider)
+  ..invalidate(mealPlanRangeProvider)
+  ..invalidate(mealPlanDayProvider)
+  ..invalidate(weightEntriesProvider)
+  ..invalidate(latestWeightProvider)
+  ..invalidate(statsProvider)
+  ..invalidate(streakProvider)
+  ..invalidate(calendarOccurrencesProvider)
+  ..invalidate(allCalendarEventsProvider)
+  ..invalidate(dayTrackingProvider)
+  ..invalidate(trackingRangeProvider)
+  ..invalidate(workoutPlanProvider)
+  ..invalidate(workoutChecksProvider)
+  ..invalidate(workoutChecksRangeProvider)
+  ..invalidate(settingsProvider)
+  // Last: with no profile the app shows the onboarding again.
+  ..invalidate(profileProvider);
 
 final dataControllerProvider = Provider<DataController>(DataController.new);

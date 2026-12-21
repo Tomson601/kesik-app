@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_logo.dart';
-import 'features/diary/presentation/diary_screen.dart';
+import 'features/home/home_shell.dart';
 import 'features/profile/presentation/onboarding_screen.dart';
 import 'features/profile/presentation/profile_providers.dart';
 import 'features/reminders/presentation/reminder_providers.dart';
@@ -32,7 +32,7 @@ class KesikApp extends ConsumerWidget {
   }
 }
 
-/// Shows the onboarding until a profile is saved, then the diary.
+/// Shows the onboarding until a profile is saved, then the app.
 class _HomeGate extends ConsumerWidget {
   const _HomeGate();
 
@@ -45,7 +45,7 @@ class _HomeGate extends ConsumerWidget {
       duration: const Duration(milliseconds: 300),
       child: switch (profile) {
         AsyncData(value: null) => const OnboardingScreen(),
-        AsyncData() || AsyncError() => const DiaryScreen(),
+        AsyncData() || AsyncError() => const HomeShell(),
         _ => const Scaffold(body: Center(child: AppLogo(size: 96))),
       },
     );

@@ -138,6 +138,93 @@ const List<List<String>> migrations = [
     'ALTER TABLE products ADD COLUMN photo_path TEXT',
     'ALTER TABLE recipes ADD COLUMN photo_path TEXT',
   ],
+  // v10: calendar events, water and supplement log, weekly workout plan.
+  [
+    '''
+    CREATE TABLE calendar_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      notes TEXT,
+      date TEXT NOT NULL,
+      start_minute INTEGER,
+      end_minute INTEGER,
+      color INTEGER NOT NULL DEFAULT 0,
+      repeat TEXT NOT NULL DEFAULT 'none',
+      remind_before INTEGER,
+      created_at INTEGER NOT NULL
+    )
+    ''',
+    'CREATE INDEX idx_calendar_events_date ON calendar_events(date)',
+    '''
+    CREATE TABLE water_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      ml INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    )
+    ''',
+    'CREATE INDEX idx_water_log_date ON water_log(date)',
+    '''
+    CREATE TABLE supplement_log (
+      date TEXT NOT NULL,
+      supplement TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (date, supplement)
+    )
+    ''',
+    '''
+    CREATE TABLE workout_days (
+      weekday INTEGER PRIMARY KEY,
+      name TEXT NOT NULL
+    )
+    ''',
+    '''
+    CREATE TABLE workout_exercises (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      weekday INTEGER NOT NULL,
+      position INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      sets INTEGER,
+      reps TEXT,
+      weight_kg REAL
+    )
+    ''',
+    'CREATE INDEX idx_workout_exercises_day ON workout_exercises(weekday)',
+    '''
+    CREATE TABLE workout_checks (
+      date TEXT NOT NULL,
+      exercise_id INTEGER NOT NULL,
+      PRIMARY KEY (date, exercise_id)
+    )
+    ''',
+  ],
+  // v11: rotating workout weeks (A / B / C). The existing plan becomes
+  // week A (0). workout_days gets a new primary key, so it is rebuilt.
+  [
+    '''
+    CREATE TABLE workout_days_v11 (
+      week INTEGER NOT NULL DEFAULT 0,
+      weekday INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      PRIMARY KEY (week, weekday)
+    )
+    ''',
+    'INSERT INTO workout_days_v11 (week, weekday, name) '
+        'SELECT 0, weekday, name FROM workout_days',
+    'DROP TABLE workout_days',
+    'ALTER TABLE workout_days_v11 RENAME TO workout_days',
+    'ALTER TABLE workout_exercises ADD COLUMN week INTEGER NOT NULL DEFAULT 0',
+    'DROP INDEX idx_workout_exercises_day',
+    'CREATE INDEX idx_workout_exercises_day '
+        'ON workout_exercises(week, weekday)',
+    '''
+    CREATE TABLE workout_cycle (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      length INTEGER NOT NULL,
+      anchor TEXT
+    )
+    ''',
+  ],
 ];
 
 int get schemaVersion => migrations.length;

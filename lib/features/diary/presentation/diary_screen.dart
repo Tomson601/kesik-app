@@ -16,6 +16,7 @@ import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../stats/presentation/stats_screen.dart';
+import '../../tracking/presentation/tracking_card.dart';
 import '../domain/diary_date.dart';
 import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
@@ -100,7 +101,7 @@ class DiaryScreen extends ConsumerWidget {
                     ),
                     IconButton(
                       tooltip: S.planner,
-                      icon: const Icon(Icons.calendar_month_rounded),
+                      icon: const Icon(Icons.event_note_rounded),
                       onPressed: () =>
                           Navigator.of(context).push(PlannerScreen.route()),
                     ),
@@ -238,6 +239,8 @@ class _DiaryBodyState extends ConsumerState<_DiaryBody> {
           fatGoal: goals?.fat,
           carbsGoal: goals?.carbs,
         ),
+        const SizedBox(height: 12),
+        TrackingCard(date: diaryDateKey(ref.watch(selectedDateProvider))),
         for (final type in MealType.values.where(
           (m) =>
               visibleMeals.contains(m) || entries.any((e) => e.mealType == m),

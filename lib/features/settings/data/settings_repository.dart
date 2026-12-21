@@ -14,6 +14,7 @@ class SettingsRepository {
   static const _themeKey = 'theme_mode';
   static const _hiddenMealsKey = 'hidden_meals';
   static const _remindersKey = 'reminders';
+  static const _hydrationKey = 'hydration';
 
   Future<AppSettings> load() async {
     final rows = await _db.query(_table);
@@ -28,6 +29,9 @@ class SettingsRepository {
       'reminders': values[_remindersKey] == null
           ? null
           : jsonDecode(values[_remindersKey]!),
+      'hydration': values[_hydrationKey] == null
+          ? null
+          : jsonDecode(values[_hydrationKey]!),
     });
   }
 
@@ -38,6 +42,7 @@ class SettingsRepository {
       (_themeKey, json['themeMode'] as String),
       (_hiddenMealsKey, jsonEncode(json['hiddenMeals'])),
       (_remindersKey, jsonEncode(json['reminders'])),
+      (_hydrationKey, jsonEncode(json['hydration'])),
     ]) {
       batch.insert(_table, {
         'key': key,

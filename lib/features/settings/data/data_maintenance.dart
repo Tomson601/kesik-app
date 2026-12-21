@@ -12,6 +12,13 @@ const userDataTables = [
   'app_settings',
   'weight_log',
   'meal_plan',
+  'calendar_events',
+  'water_log',
+  'supplement_log',
+  'workout_days',
+  'workout_exercises',
+  'workout_checks',
+  'workout_cycle',
 ];
 
 /// Removes products downloaded from Open Food Facts (they are fetched again

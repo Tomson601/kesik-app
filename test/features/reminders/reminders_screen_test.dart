@@ -26,6 +26,9 @@ class _FakeService implements ReminderService {
 
   @override
   Future<void> schedule(List<Reminder> reminders) async {}
+
+  @override
+  Stream<ReminderAction> get actions => const Stream.empty();
 }
 
 void main() {
@@ -83,5 +86,32 @@ void main() {
     expect(find.textContaining('Brak zgody na powiadomienia'), findsOneWidget);
     final saved = await tester.runAsync(() => SettingsRepository(db).load());
     expect(saved!.reminders.anyEnabled, isFalse);
+  });
+
+  testWidgets('water and creatine reminders can be turned on', (tester) async {
+    final service = _FakeService(grant: true);
+    await pump(tester, service);
+
+    for (final title in ['Picie wody', 'Kreatyna']) {
+      final tile = find.widgetWithText(SwitchListTile, title);
+      await tester.scrollUntilVisible(
+        tile,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+    await tester.scrollUntilVisible(
+      find.text('Powiadomienia na zegarku'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(tester.takeException(), isNull);
+
+    final saved = await tester.runAsync(() => SettingsRepository(db).load());
+    expect(saved!.reminders.water, isTrue);
+    expect(saved.reminders.creatine, isTrue);
+    expect(service.permissionRequests, 2);
   });
 }

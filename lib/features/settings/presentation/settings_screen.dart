@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/strings.dart';
 import '../../diary/domain/meal_type.dart';
+import '../../export/presentation/export_screen.dart';
 import '../../product/presentation/my_products_screen.dart';
 import '../../profile/presentation/onboarding_screen.dart';
 import '../../profile/presentation/profile_providers.dart';
@@ -10,6 +11,7 @@ import '../../recipes/presentation/my_recipes_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../domain/app_settings.dart';
 import '../../stats/presentation/weight_dialog.dart';
+import '../../tracking/domain/tracking.dart';
 import 'about_screen.dart';
 import 'image_pack_providers.dart';
 import 'settings_providers.dart';
@@ -145,6 +147,43 @@ class SettingsScreen extends ConsumerWidget {
                       ? null
                       : (on) => notifier.setMealVisible(meal, visible: on),
                 ),
+              const Divider(indent: 16, endIndent: 16),
+              ListTile(
+                leading: const Icon(Icons.water_drop_outlined),
+                title: const Text(S.waterGoal),
+                trailing: DropdownButton<int>(
+                  value: settings.hydration.goalMl,
+                  underline: const SizedBox.shrink(),
+                  onChanged: (ml) => notifier.setHydration(
+                    settings.hydration.copyWith(goalMl: ml),
+                  ),
+                  items: [
+                    for (final ml in {
+                      ...waterGoalChoices,
+                      settings.hydration.goalMl,
+                    }.toList()..sort())
+                      DropdownMenuItem(value: ml, child: Text(S.liters(ml))),
+                  ],
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.local_drink_outlined),
+                title: const Text(S.glassSize),
+                trailing: DropdownButton<int>(
+                  value: settings.hydration.glassMl,
+                  underline: const SizedBox.shrink(),
+                  onChanged: (ml) => notifier.setHydration(
+                    settings.hydration.copyWith(glassMl: ml),
+                  ),
+                  items: [
+                    for (final ml in {
+                      ...HydrationSettings.glassChoices,
+                      settings.hydration.glassMl,
+                    }.toList()..sort())
+                      DropdownMenuItem(value: ml, child: Text('$ml ml')),
+                  ],
+                ),
+              ),
             ],
           ),
           _Section(
@@ -153,11 +192,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.notifications_outlined),
                 title: const Text(S.reminders),
-                subtitle: Text(switch ([
-                  settings.reminders.meals,
-                  settings.reminders.planTomorrow,
-                  settings.reminders.weighIn,
-                ].where((on) => on).length) {
+                subtitle: Text(switch (settings.reminders.enabledCount) {
                   0 => S.remindersHint,
                   final n => S.remindersOn(n),
                 }),
@@ -205,6 +240,13 @@ class SettingsScreen extends ConsumerWidget {
           _Section(
             title: S.dataSection,
             children: [
+              ListTile(
+                leading: const Icon(Icons.import_export_rounded),
+                title: const Text(S.exportImport),
+                subtitle: const Text(S.exportImportHint),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _push(context, const ExportScreen()),
+              ),
               const _ImagePackTile(),
               ListTile(
                 leading: const Icon(Icons.cleaning_services_outlined),

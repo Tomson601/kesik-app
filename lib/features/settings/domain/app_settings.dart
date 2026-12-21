@@ -1,5 +1,6 @@
 import '../../diary/domain/meal_type.dart';
 import '../../reminders/domain/reminder_settings.dart';
+import '../../tracking/domain/tracking.dart';
 
 /// Light / dark appearance; [system] follows the phone setting.
 enum AppThemeMode {
@@ -17,6 +18,7 @@ class AppSettings {
     this.themeMode = AppThemeMode.system,
     this.hiddenMeals = const {},
     this.reminders = ReminderSettings.defaults,
+    this.hydration = HydrationSettings.defaults,
   });
 
   static const defaults = AppSettings();
@@ -28,6 +30,9 @@ class AppSettings {
 
   /// Notification preferences.
   final ReminderSettings reminders;
+
+  /// Daily water goal and glass size.
+  final HydrationSettings hydration;
 
   /// Meals in display order. Never empty.
   List<MealType> get visibleMeals {
@@ -63,6 +68,11 @@ class AppSettings {
             (json['reminders'] as Map).cast<String, dynamic>(),
           )
         : ReminderSettings.defaults,
+    hydration: json['hydration'] is Map
+        ? HydrationSettings.fromJson(
+            (json['hydration'] as Map).cast<String, dynamic>(),
+          )
+        : HydrationSettings.defaults,
   );
 
   Map<String, dynamic> toJson() => {
@@ -72,16 +82,19 @@ class AppSettings {
         if (hiddenMeals.contains(m)) m.name,
     ],
     'reminders': reminders.toJson(),
+    'hydration': hydration.toJson(),
   };
 
   AppSettings copyWith({
     AppThemeMode? themeMode,
     Set<MealType>? hiddenMeals,
     ReminderSettings? reminders,
+    HydrationSettings? hydration,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     hiddenMeals: hiddenMeals ?? this.hiddenMeals,
     reminders: reminders ?? this.reminders,
+    hydration: hydration ?? this.hydration,
   );
 
   @override
@@ -90,9 +103,14 @@ class AppSettings {
       other.themeMode == themeMode &&
       other.hiddenMeals.length == hiddenMeals.length &&
       other.hiddenMeals.containsAll(hiddenMeals) &&
-      other.reminders == reminders;
+      other.reminders == reminders &&
+      other.hydration == hydration;
 
   @override
-  int get hashCode =>
-      Object.hash(themeMode, Object.hashAllUnordered(hiddenMeals), reminders);
+  int get hashCode => Object.hash(
+    themeMode,
+    Object.hashAllUnordered(hiddenMeals),
+    reminders,
+    hydration,
+  );
 }
