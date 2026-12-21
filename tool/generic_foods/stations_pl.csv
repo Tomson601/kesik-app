@@ -1,0 +1,82 @@
+id,name,store,kcal,protein,fat,carbs,serving,source
+ck-burger,Burger,circlek,232,11.0,10.7,22.4,253,circlek
+ck-wrapoburger,Wrapoburger,circlek,236,11.7,12.7,18.0,226,circlek
+ck-monster-burger,Monster Burger,circlek,252,13.4,14.4,16.8,357,circlek
+ck-schaburger,Schaburger,circlek,214,9.1,7.9,26.1,283,circlek
+ck-hot-bekon-dog,Hot Bekon Dog,circlek,278,10.4,17.2,22.4,212,circlek
+ck-kanapka-kebab,Pikantna kanapka z kebabem,circlek,246,10.0,12.1,24.2,240,circlek
+ck-kanapka-kurczak-awokado,Chrupiąca kanapka z kurczakiem i awokado,circlek,282,9.3,16.5,23.1,300,circlek
+ck-kanapka-mozzarella-awokado,Chrupiąca kanapka z mozzarellą i awokado,circlek,277,8.7,15.2,25.1,252.5,circlek
+ck-wrap-stripsy,Wrap ze stripsami,circlek,226,10.3,11.7,19.7,245,circlek
+ck-stripsy,Stripsy z kurczaka,circlek,194,15.0,8.4,14.0,120,circlek
+ck-tost-szynka-ser,Tost z szynką i serem,circlek,242,13.0,11.0,22.0,168,circlek
+ck-bagietka-hot-strips,Bagietka Hot Strips,circlek,335,8.9,20.0,30.0,240,circlek
+ck-bagietka-szynka-ser,Bagietka z szynką i serem,circlek,236,11.3,9.7,25.2,245,circlek
+ck-bagietka-szynka-jajko,Bagietka z szynką i jajkiem,circlek,191,8.3,7.2,22.9,269,circlek
+ck-pinsa-salami,Pinsa z salami,circlek,220,11.3,9.0,23.0,235,circlek
+ck-zapiekanka-ser-pieczarki,Zapiekanka pszenna ser i pieczarki,circlek,247,10.0,11.8,28.3,200,circlek
+ck-zapiekanka-poledwiczka,Zapiekanka pszenna z polędwiczką,circlek,221,13.0,7.9,25.3,230,circlek
+ck-zapiekanka-swojska,Zapiekanka pszenna swojska,circlek,218,9.8,10.1,21.6,250,circlek
+ck-zapiekanka-vege,Zapiekanka vege ze szpinakiem,circlek,246,11.5,12.1,24.5,260,circlek
+ck-zapiekanka-czosnkowa,Zapiekanka czosnkowa z pomidorkami,circlek,232,9.8,9.7,28.0,220,circlek
+ck-frytki,Frytki,circlek,224,3.2,8.5,32.1,150,circlek
+ck-buleczka-parowka,Bułeczka z parówką,circlek,353,9.5,24.0,25.0,89,circlek
+ck-rogalik-szynka-cheddar,Rogalik z szynką i serem cheddar,circlek,347,10.5,20.6,30.1,80,circlek
+ck-borek-szpinak,Borek ze szpinakiem i serem,circlek,324,6.2,18.0,34.0,82,circlek
+ck-kajzerka,Kajzerka,circlek,267,8.8,2.3,51.5,60,circlek
+ck-ciabatta,Bułka ciabatta,circlek,246,8.4,1.3,49.1,80,circlek
+ck-bulka-fitness,Okrągła bułka fitness,circlek,297,12.0,5.6,48.0,85,circlek
+ck-croissant-czekoladowy,Croissant czekoladowy,circlek,380,6.1,20.0,42.0,95,circlek
+ck-cornetto,Cornetto,circlek,362,7.1,22.0,33.0,100,circlek
+ck-cynamonka,Cynamonka,circlek,398,5.9,16.0,57.0,80,circlek
+ck-jagodzianka,Jagodzianka,circlek,283,6.6,7.4,46.6,110,circlek
+ck-paczek-maliny,Pączek z malinami,circlek,306,5.2,11.3,45.0,110,circlek
+ck-rozek-jablko,Rożek z jabłkiem,circlek,321,5.7,15.0,40.0,50,circlek
+ck-ciastko-owsiane,Ciastko owsiane,circlek,429,6.0,20.9,52.2,80,circlek
+ck-ciastko-maliny,Ciastko z malinami,circlek,351,5.9,16.9,43.8,85,circlek
+bp-tost-omlet-szynka,Tost francuski z omletem i szynką,bp,275,13,18,16.4,195,bp
+bp-tost-pastrami,Tost francuski z pastrami,bp,286,14,16.6,21.5,170,bp
+bp-zapiekanka-tradycyjna,Mega zapiekanka tradycyjna,bp,197,11,7.6,21,365,bp
+bp-zapiekanka-goralska,Mega zapiekanka góralska z boczkiem i żurawiną,bp,225,12,8.9,24,345,bp
+bp-zapiekanka-wiejska,Mega zapiekanka wiejska z boczkiem i kiełbasą,bp,223,12,9.8,22,345,bp
+bp-zapiekanka-kurczak,Mega zapiekanka z kurczakiem i warzywami,bp,196,11,6.9,21,356,bp
+bp-zapiekanka-3-sery,Mega zapiekanka 3 sery z gruszką,bp,206,11,7.8,23,355,bp
+bp-zapiekanka-carbonara,Mega zapiekanka carbonara,bp,218,11,9,23,365,bp
+bp-rogalik-czekoladowy,Rogalik czekoladowy,bp,390,5.6,21,43,95,bp
+bp-rogalik-creme-brulee,Rogalik z crème brûlée,bp,310,7,14,39,90,bp
+bp-cynamonka-szwedzka,Cynamonka szwedzka,bp,390,8.7,20.4,41.5,100,bp
+bp-granola,Granola,bp,437,6.9,19.2,56.8,90,bp
+bp-ciastko-migdalowe,Ciastko migdałowe,bp,357,5.0,12.4,55.1,,bp
+bp-tartaletka-malinowa,Tartaletka malinowa,bp,418,4.9,20,54,122,bp
+bp-muffin-czekolada,Muffin potrójna czekolada,bp,447,5.4,24,51,,bp
+bp-cookie-76,Cookie z potrójną czekoladą (76 g),bp,479,5.4,24,58,76,bp
+bp-cookie-50,Cookie z potrójną czekoladą (50 g),bp,470,5.5,23,59,50,bp
+bp-paczek-rozany,Pączek z marmoladą o smaku różanym,bp,334,4.4,12.4,45.6,90,bp
+bp-bagietka-kurkuma,Bagietka z kurkumą,bp,279,8.8,2,55,120,bp
+bp-bagietka-rustykalna,Bagietka pszenna rustykalna,bp,247,8.7,0.6,50,140,bp
+bp-bagietka-wieloziarnista,Bagietka wieloziarnista,bp,280,11,6.9,40,155,bp
+bp-bulka-hot-dog,Bułka do hot doga złocista,bp,262,8,2.3,51,60,bp
+bp-bulka-proteinowa-hd,Bułka proteinowa do hot doga,bp,255,18.34,2.04,38.2,110,bp
+bp-bulka-ziemniaczana,Bułka ziemniaczana,bp,254,8.2,1.6,50,105,bp
+bp-polbagietka,Półbagietka,bp,262,8.06,1.06,53.5,125,bp
+bp-bulka-fitness,Bułka fitness,bp,281,10,5.3,46,80,bp
+bp-kajzerka,Kajzerka,bp,264,9.1,2.1,51,55,bp
+bp-bulka-poznanska,Bułka poznańska,bp,277,8.3,3.6,51.8,98,bp
+bp-bulka-sniadaniowa-75,Bułka śniadaniowa (75 g),bp,254,9,1.5,49.4,75,bp
+bp-bulka-sniadaniowa-65,Bułka śniadaniowa (65 g),bp,291,9,1.3,60,65,bp
+bp-chleb-z-koszyczka,Chleb z koszyczka,bp,229,7.36,1.05,45.3,,bp
+bp-bulka-wysokobialkowa,Trójkątna bułka wysokobiałkowa,bp,277,16.2,8.3,30,110,bp
+bp-precel,Precel z solą,bp,270,8,2.5,53,95,bp
+bp-paluch-czosnkowy,Paluch z przyprawą czosnkową,bp,389,6.3,22.4,39.6,115,bp
+bp-bulka-slowianska,Bułka słowiańska,bp,274,11.4,1,53.1,,bp
+bp-bulka-maslana-sezam,Bułka soft maślana z sezamem,bp,308,9.3,8,48.1,,bp
+bp-ciabatta,Ciabatta,bp,260,7.9,3.5,48,120,bp
+bp-zurek,Żurek,bp,120,2.7,3.2,22.9,,bp
+bp-zupa-gulaszowa,Zupa gulaszowa,bp,66,3.3,3.7,5.5,250,bp
+bp-bigos,Bigos,bp,136,4.6,8.2,7.6,250,bp
+bp-fasolka-bretonsku,Fasolka po bretońsku,bp,110,9,3,11,,bp
+bp-pierogi-mieso,Pierogi z mięsem,bp,213,11,8.1,23,,bp
+bp-pierogi-ruskie,Pierogi ruskie,bp,181,6.8,6.5,23,,bp
+bp-golabki,Gołąbki w sosie pieczarkowym,bp,89,3.7,5.5,5.6,,bp
+bp-nalesniki-ser-truskawki,Naleśniki z serem i truskawkami,bp,160,7.1,3.7,24,,bp
+bp-frytki,Frytki grube,bp,142,2.3,4.1,23,150,bp

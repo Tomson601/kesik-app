@@ -2,6 +2,7 @@ import '../../../core/models/json_utils.dart';
 import '../../../core/models/nutriments.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
+import '../../stores/domain/store.dart';
 
 const _kjPerKcal = 4.184;
 
@@ -32,7 +33,26 @@ Product? parseOffProductResponse(
     unit: detectOffUnit(product),
     packageQuantity: _positive(product['product_quantity']),
     servingQuantity: _positive(product['serving_quantity']),
+    stores: matchStores(
+      storeNames: _stringList(product['stores_tags']),
+      brands: _splitBrands(product['brands']),
+    ),
   );
+}
+
+List<String> _stringList(Object? raw) => [
+  if (raw is List)
+    for (final item in raw)
+      if (item is String && item.isNotEmpty) item,
+];
+
+List<String> _splitBrands(Object? raw) {
+  final brands = parseNullableString(raw);
+  if (brands == null) return const [];
+  return [
+    for (final b in brands.split(','))
+      if (b.trim().isNotEmpty) b.trim(),
+  ];
 }
 
 /// OFF reports `nutrition_data_per: 100g` even for drinks, so the unit is

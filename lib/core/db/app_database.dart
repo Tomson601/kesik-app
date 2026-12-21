@@ -225,6 +225,13 @@ const List<List<String>> migrations = [
     )
     ''',
   ],
+  // v12: store badges (comma separated store ids) of products, diary
+  // entries and planned meals.
+  [
+    'ALTER TABLE products ADD COLUMN stores TEXT',
+    'ALTER TABLE diary_entries ADD COLUMN stores TEXT',
+    'ALTER TABLE meal_plan ADD COLUMN stores TEXT',
+  ],
 ];
 
 int get schemaVersion => migrations.length;

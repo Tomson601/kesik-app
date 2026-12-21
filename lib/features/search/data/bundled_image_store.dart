@@ -44,7 +44,7 @@ class BundledImageStore {
     try {
       final path = p.join(
         await factory.getDatabasesPath(),
-        bundledImagesFileName(bundledDbVersion, shard),
+        bundledImagesFileName(imagePackVersion, shard),
       );
       if (!await factory.databaseExists(path)) return null;
       return await factory.openDatabase(

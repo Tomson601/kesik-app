@@ -25,7 +25,7 @@ class ImagePackDownloader {
     required this._client,
     required this.directory,
     required this.shards,
-    this.version = bundledDbVersion,
+    this.version = imagePackVersion,
     Uri Function(int shard)? urlFor,
     this.timeout = const Duration(seconds: 30),
   }) : _urlFor = urlFor ?? imagePackUrl;

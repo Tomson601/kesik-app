@@ -30,10 +30,13 @@ void main() {
       unit: NutritionUnit.milliliters,
       packageQuantity: 400,
       servingQuantity: 150,
+      stores: ['zabka', 'lidl'],
     );
 
     test('toJson/fromJson round trip', () {
       expect(Product.fromJson(product.toJson()), product);
+      expect(Product.fromJson({'barcode': '1'}).stores, isEmpty);
+      expect(product == product.copyWith(stores: ['lidl']), isFalse);
     });
 
     test('fromJson keeps missing macros as null', () {

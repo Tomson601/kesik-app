@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/models/product.dart';
 import '../../catalog/data/generic_food_catalog.dart';
+import '../../catalog/domain/generic_food.dart';
 import '../../product/data/product_local_source.dart';
 import '../domain/search_text.dart';
 import 'bundled_product_source.dart';
@@ -15,17 +16,28 @@ class ProductSearchRepository {
   final BundledProductSource? bundled;
   final GenericFoodCatalog? generic;
 
-  Future<List<Product>> search(String query, {int limit = 40}) async {
+  /// With [store] only products of that store (all of them, by popularity,
+  /// when [query] is empty).
+  Future<List<Product>> search(
+    String query, {
+    int limit = 40,
+    String? store,
+  }) async {
     final tokens = searchTokens(query);
-    if (tokens.isEmpty) return const [];
+    if (tokens.isEmpty && store == null) return const [];
 
-    final cached = await _searchCache(tokens);
+    final cached = (await _searchCache(tokens))
+        .where((p) => store == null || p.stores.contains(store))
+        .toList();
     final lemmas = await bundled?.lemmasFor(tokens) ?? const {};
     final generics = <Product>[
-      for (final f in generic?.search(tokens, lemmas: lemmas) ?? const [])
+      for (final f
+          in generic?.search(tokens, lemmas: lemmas, store: store) ??
+              const <GenericFood>[])
         f.toProduct(),
     ];
-    final fromBundle = await bundled?.search(tokens, limit: limit) ?? const [];
+    final fromBundle =
+        await bundled?.search(tokens, limit: limit, store: store) ?? const [];
     final seen = <String>{};
     return <Product>[
       for (final p in [...cached, ...generics, ...fromBundle])

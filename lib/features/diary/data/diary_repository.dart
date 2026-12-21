@@ -4,6 +4,7 @@ import '../../../core/models/nutriments.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
+import '../../stores/domain/store.dart';
 
 class DiaryRepository {
   DiaryRepository(this._db);
@@ -65,6 +66,7 @@ class DiaryRepository {
     'protein_100': e.per100.protein,
     'fat_100': e.per100.fat,
     'carbs_100': e.per100.carbs,
+    'stores': joinStoreIds(e.stores),
   };
 
   static DiaryEntry entryFromRow(Map<String, Object?> row) => DiaryEntry(
@@ -82,5 +84,6 @@ class DiaryRepository {
       fat: (row['fat_100'] as num?)?.toDouble(),
       carbs: (row['carbs_100'] as num?)?.toDouble(),
     ),
+    stores: parseStoreIds(row['stores']),
   );
 }

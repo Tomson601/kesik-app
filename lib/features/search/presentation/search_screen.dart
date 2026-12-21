@@ -15,6 +15,7 @@ import '../../product/presentation/product_image.dart';
 import '../../product/presentation/product_providers.dart';
 import '../../product/presentation/product_screen.dart';
 import '../../scanner/presentation/scanner_screen.dart';
+import '../../stores/presentation/store_badge.dart';
 import 'search_providers.dart';
 
 /// Offline product search (cache + bundled DB) with a shortcut to the
@@ -44,6 +45,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
   String _query = '';
+
+  /// Store filter (store id), null for all stores.
+  String? _store;
 
   @override
   void dispose() {
@@ -127,7 +131,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final results = ref.watch(productSearchProvider(_query));
+    final results = ref.watch(
+      productSearchProvider((query: _query, store: _store)),
+    );
+    final browsing = _query.isEmpty && _store == null;
     final title = widget.pickMode
         ? S.pickIngredient
         : widget.mealType == null
@@ -180,10 +187,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onChanged: _onChanged,
             ),
           ),
+          StoreFilterBar(
+            selected: _store,
+            allLabel: S.allStores,
+            onSelected: (id) => setState(() => _store = id),
+          ),
           Expanded(
             child: switch (results) {
               AsyncData(:final value) when value.isEmpty => _Message(
-                _query.isEmpty ? S.searchEmptyStart : S.noResults,
+                browsing ? S.searchEmptyStart : S.noResults,
                 action: Column(
                   children: [
                     if (!widget.pickMode) ...[
@@ -205,7 +217,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               AsyncData(:final value) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 children: [
-                  if (_query.isEmpty && !widget.pickMode)
+                  if (browsing && !widget.pickMode)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Card(
@@ -219,7 +231,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                       ),
                     ),
-                  if (_query.isEmpty)
+                  if (browsing)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
                       child: Text(
@@ -301,13 +313,23 @@ class _ResultTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      if (product.stores.isNotEmpty) ...[
+                        StoreBadges(product.stores, size: 16),
+                        const SizedBox(width: 2),
+                      ],
+                      Expanded(
+                        child: Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

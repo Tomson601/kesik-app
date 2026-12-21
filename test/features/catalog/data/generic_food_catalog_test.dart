@@ -6,6 +6,7 @@ import 'package:kesik/core/models/nutriments.dart';
 import 'package:kesik/core/models/product_source.dart';
 import 'package:kesik/features/catalog/data/generic_food_catalog.dart';
 import 'package:kesik/features/catalog/domain/generic_food.dart';
+import 'package:kesik/features/stores/domain/store.dart';
 
 const _json = '''
 {
@@ -131,13 +132,26 @@ void main() {
     });
 
     test('every food has plausible values per 100 g and a portion', () {
+      // Station tables give a portion only for some items; no guessed ones.
       for (final f in bundled.foods) {
         final n = f.nutriments;
         expect(n.kcal, isNotNull, reason: f.id);
         expect(n.kcal, inInclusiveRange(0, 900), reason: f.id);
         final grams = (n.protein ?? 0) + (n.fat ?? 0) + (n.carbs ?? 0);
         expect(grams, lessThanOrEqualTo(100.5), reason: f.id);
-        expect(f.serving, isNotNull, reason: f.id);
+        if (f.category == FoodCategory.stations) {
+          expect(storeById(f.store ?? ''), isNotNull, reason: f.id);
+          expect(f.brand, storeById(f.store!)!.name, reason: f.id);
+          final energy = 4 * n.protein! + 4 * n.carbs! + 9 * n.fat!;
+          expect(
+            (n.kcal! - energy).abs(),
+            lessThanOrEqualTo(0.15 * (n.kcal! > energy ? n.kcal! : energy)),
+            reason: f.id,
+          );
+        } else {
+          expect(f.serving, isNotNull, reason: f.id);
+          expect(f.store, isNull, reason: f.id);
+        }
         expect(bundled.sources, contains(f.source), reason: f.id);
       }
     });
@@ -150,6 +164,21 @@ void main() {
       );
     });
 
+    test('has food from fuel stations with store badges', () {
+      final stations = bundled.browse(FoodCategory.stations);
+      expect(stations.map((f) => f.store).toSet(), {'circlek', 'bp'});
+      final product = stations.first.toProduct();
+      expect(product.stores, [stations.first.store]);
+      expect(
+        bundled.search(const [], store: 'bp').every((f) => f.store == 'bp'),
+        isTrue,
+      );
+      expect(
+        bundled.search(const ['zapiekanka'], store: 'circlek'),
+        isNotEmpty,
+      );
+    });
+
     test('labels exist in the model label file', () {
       final modelLabels = File('assets/models/food_v1_labels.txt')
           .readAsLinesSync()
@@ -159,7 +188,7 @@ void main() {
           expect(modelLabels, contains(label), reason: f.id);
         }
       }
-      expect(jsonDecode(file.readAsStringSync())['version'], 1);
+      expect(jsonDecode(file.readAsStringSync())['version'], 2);
     });
   });
 }

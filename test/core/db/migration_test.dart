@@ -142,4 +142,54 @@ void main() {
     // The same weekday can now be planned for week B.
     await db.insert('workout_days', {'week': 1, 'weekday': 1, 'name': 'B'});
   });
+
+  test(
+    'v11 products, diary and plan get an empty stores column in v12',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('kesik_migration_v12');
+      addTearDown(() => dir.delete(recursive: true));
+      final path = p.join(dir.path, 'kesik.db');
+      final factory = databaseFactoryFfiNoIsolate;
+
+      final v11 = await factory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 11,
+          onCreate: (db, _) async {
+            for (final statement in migrations.take(11).expand((m) => m)) {
+              await db.execute(statement);
+            }
+          },
+        ),
+      );
+      await v11.insert('products', {
+        'barcode': '1',
+        'name': 'Kanapka',
+        'fetched_at': 0,
+      });
+      await v11.insert('diary_entries', {
+        'product_name': 'Kanapka',
+        'grams': 100,
+        'meal_type': 'lunch',
+        'date': '2026-12-21',
+        'created_at': 0,
+      });
+      await v11.close();
+
+      final db = await openAppDatabase(factory: factory, path: path);
+      addTearDown(db.close);
+      expect((await db.query('products')).single['stores'], isNull);
+      expect((await db.query('diary_entries')).single['stores'], isNull);
+      await db.update('products', {'stores': 'zabka'});
+      expect((await db.query('meal_plan')), isEmpty);
+      await db.insert('meal_plan', {
+        'product_name': 'Kanapka',
+        'amount': 100,
+        'meal_type': 'lunch',
+        'date': '2026-12-22',
+        'created_at': 0,
+        'stores': 'zabka',
+      });
+    },
+  );
 }

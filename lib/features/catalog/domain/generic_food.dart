@@ -13,6 +13,7 @@ enum FoodCategory {
   breakfast('breakfast'),
   desserts('desserts'),
   fastFood('fast_food'),
+  stations('stations'),
   baked('baked'),
   fruit('fruit'),
   vegetables('vegetables'),
@@ -48,6 +49,7 @@ class GenericFood {
     this.serving,
     this.labels = const [],
     this.source = 'usda',
+    this.store,
   });
 
   final String id;
@@ -66,6 +68,9 @@ class GenericFood {
   /// Key of the data source (see [GenericFoodCatalog.sources]).
   final String source;
 
+  /// Id of the store or fuel station selling it (store badge), if any.
+  final String? store;
+
   String get productId => '$genericProductIdPrefix$id';
 
   Product toProduct() => Product(
@@ -76,6 +81,7 @@ class GenericFood {
     unit: unit,
     servingQuantity: serving,
     source: ProductSource.generic,
+    stores: [?store],
   );
 
   factory GenericFood.fromJson(Map<String, dynamic> json) => GenericFood(
@@ -88,6 +94,7 @@ class GenericFood {
     serving: parseNullableDouble(json['serving']),
     labels: [for (final l in json['labels'] as List? ?? const []) l as String],
     source: json['source'] as String? ?? 'usda',
+    store: parseNullableString(json['store']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -100,6 +107,7 @@ class GenericFood {
     'serving': serving,
     'labels': labels,
     'source': source,
+    'store': store,
   };
 
   GenericFood copyWith({
@@ -111,6 +119,7 @@ class GenericFood {
     double? serving,
     List<String>? labels,
     String? source,
+    String? store,
   }) => GenericFood(
     id: id,
     name: name ?? this.name,
@@ -121,6 +130,7 @@ class GenericFood {
     serving: serving ?? this.serving,
     labels: labels ?? this.labels,
     source: source ?? this.source,
+    store: store ?? this.store,
   );
 
   @override

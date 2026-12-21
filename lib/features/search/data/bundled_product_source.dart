@@ -22,6 +22,7 @@ class BundledProductSource {
     'serving_quantity',
     'ingredients',
     'image_url',
+    'stores',
   ];
 
   Future<Product?> find(String barcode) async {
@@ -70,11 +71,22 @@ class BundledProductSource {
   /// Products matching every token, either as a substring of the name/brand
   /// (partial typing: "masl") or by base form ("masłem" -> "masło").
   /// Names that start with the first token come first, then by popularity.
-  Future<List<Product>> search(List<String> tokens, {int limit = 40}) async {
-    if (tokens.isEmpty) return const [];
+  ///
+  /// With [store] only that store's products; then empty [tokens] lists its
+  /// most popular ones.
+  Future<List<Product>> search(
+    List<String> tokens, {
+    int limit = 40,
+    String? store,
+  }) async {
+    if (tokens.isEmpty && store == null) return const [];
     final lemmas = await lemmasFor(tokens);
     final conditions = <String>[];
     final args = <Object>[];
+    if (store != null) {
+      conditions.add("(',' || stores || ',') LIKE ?");
+      args.add('%,$store,%');
+    }
     for (final token in tokens) {
       final alternatives = ['search_text LIKE ?'];
       args.add('%$token%');
@@ -88,7 +100,7 @@ class BundledProductSource {
       'SELECT ${_columns.join(', ')} FROM products '
       'WHERE ${conditions.join(' AND ')} '
       'ORDER BY (search_text LIKE ?) DESC, popularity DESC LIMIT ?',
-      [...args, '${tokens.first}%', limit],
+      [...args, '${tokens.isEmpty ? '' : tokens.first}%', limit],
     );
     return rows.map(SqfliteProductLocalSource.productFromRow).toList();
   }

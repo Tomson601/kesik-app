@@ -98,6 +98,7 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
       date: diaryDateKey(planDay ?? ref.read(selectedDateProvider)),
       createdAt: DateTime.now(),
       per100: product.nutriments,
+      stores: product.stores,
     );
     try {
       if (planDay != null) {

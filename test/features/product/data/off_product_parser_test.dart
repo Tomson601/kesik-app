@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kesik/core/models/nutriments.dart';
 import 'package:kesik/core/models/nutrition_unit.dart';
+import 'package:kesik/core/models/product.dart';
 import 'package:kesik/features/product/data/off_product_parser.dart';
 
 void main() {
@@ -161,6 +162,30 @@ void main() {
       expect(product!.unit, NutritionUnit.grams);
       expect(product.packageQuantity, isNull);
       expect(product.servingQuantity, isNull);
+    });
+  });
+
+  group('stores', () {
+    Product? parse(Map<String, dynamic> product) => parseOffProductResponse({
+      'status': 1,
+      'product': product,
+    }, barcode: '1');
+
+    test('come from stores_tags and private-label brands', () {
+      expect(
+        parse({
+          'brands': 'Pilos, Lidl',
+          'stores_tags': ['biedronka', 'lidl-polska', 'tesco'],
+        })!.stores,
+        ['biedronka', 'lidl'],
+      );
+      expect(parse({'brands': 'Szamamm'})!.stores, ['zabka']);
+    });
+
+    test('are empty when unknown or missing', () {
+      expect(parse({'brands': 'Mlekovita'})!.stores, isEmpty);
+      expect(parse({'stores_tags': 'lidl'})!.stores, isEmpty);
+      expect(parse({})!.stores, isEmpty);
     });
   });
 }

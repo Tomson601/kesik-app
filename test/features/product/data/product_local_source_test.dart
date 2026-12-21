@@ -66,4 +66,16 @@ void main() {
     expect((await source.userProducts()).single.barcode, 'u2');
     expect(await source.find('1'), isNotNull);
   });
+
+  test('keeps store ids', () async {
+    final db = await openTestDatabase();
+    addTearDown(db.close);
+    final source = SqfliteProductLocalSource(db);
+    await source.save(
+      const Product(barcode: '7', name: 'Hot dog', stores: ['zabka', 'orlen']),
+    );
+    expect((await source.find('7'))!.stores, ['zabka', 'orlen']);
+    await source.save(const Product(barcode: '8', name: 'Bez sklepu'));
+    expect((await source.find('8'))!.stores, isEmpty);
+  });
 }

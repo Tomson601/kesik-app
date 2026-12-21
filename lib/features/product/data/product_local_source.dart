@@ -4,6 +4,7 @@ import '../../../core/models/nutriments.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../../core/models/product.dart';
 import '../../../core/models/product_source.dart';
+import '../../stores/domain/store.dart';
 
 abstract interface class ProductLocalSource {
   Future<Product?> find(String barcode);
@@ -90,6 +91,7 @@ class SqfliteProductLocalSource implements ProductLocalSource {
     'serving_quantity': p.servingQuantity,
     'source': p.source.name,
     'photo_path': p.photoPath,
+    'stores': joinStoreIds(p.stores),
   };
 
   static Product productFromRow(Map<String, Object?> row) => Product(
@@ -109,5 +111,6 @@ class SqfliteProductLocalSource implements ProductLocalSource {
     servingQuantity: (row['serving_quantity'] as num?)?.toDouble(),
     source: ProductSource.fromName(row['source'] as String?),
     photoPath: row['photo_path'] as String?,
+    stores: parseStoreIds(row['stores']),
   );
 }

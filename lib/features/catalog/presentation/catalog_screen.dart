@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../diary/domain/meal_type.dart';
 import '../../product/presentation/product_screen.dart';
 import '../domain/generic_food.dart';
+import '../../stores/presentation/store_badge.dart';
 import 'catalog_providers.dart';
 
 /// Browse generic foods and dishes by category ("Katalog potraw").
@@ -112,6 +113,7 @@ IconData categoryIcon(FoodCategory? category) => switch (category) {
   FoodCategory.breakfast => Icons.egg_alt_outlined,
   FoodCategory.desserts => Icons.cake_outlined,
   FoodCategory.fastFood => Icons.fastfood_outlined,
+  FoodCategory.stations => Icons.local_gas_station_outlined,
   FoodCategory.baked => Icons.bakery_dining_outlined,
   FoodCategory.fruit => Icons.apple_outlined,
   FoodCategory.vegetables => Icons.grass_outlined,
@@ -162,7 +164,15 @@ class GenericFoodTile extends StatelessWidget {
           ),
         ),
         title: Text(food.name, style: theme.textTheme.titleMedium),
-        subtitle: Text(subtitle),
+        subtitle: Row(
+          children: [
+            if (food.store != null) ...[
+              StoreBadges([food.store!], size: 16),
+              const SizedBox(width: 2),
+            ],
+            Expanded(child: Text(subtitle)),
+          ],
+        ),
         trailing: trailing ?? const Icon(Icons.chevron_right_rounded),
       ),
     );

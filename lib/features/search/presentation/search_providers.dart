@@ -57,12 +57,14 @@ final productSearchRepositoryProvider = FutureProvider<ProductSearchRepository>(
   },
 );
 
+/// Search results for a query, optionally limited to one store (store id).
+/// Without both: recently opened products.
 final productSearchProvider = FutureProvider.autoDispose
-    .family<List<Product>, String>((ref, query) async {
+    .family<List<Product>, ({String query, String? store})>((ref, args) async {
       final repository = await ref.watch(
         productSearchRepositoryProvider.future,
       );
-      return query.trim().isEmpty
+      return args.query.trim().isEmpty && args.store == null
           ? repository.recent()
-          : repository.search(query);
+          : repository.search(args.query, store: args.store);
     });

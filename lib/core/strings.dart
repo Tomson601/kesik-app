@@ -232,6 +232,7 @@ abstract final class S {
   static const catalog = 'Katalog potraw';
   static const catalogHint = 'Dania, zupy, owoce, fast food i więcej';
   static const allCategories = 'Wszystko';
+  static const allStores = 'Wszystkie sklepy';
   static String foodCategory(FoodCategory c) => switch (c) {
     FoodCategory.mains => 'Dania główne',
     FoodCategory.soups => 'Zupy',
@@ -240,6 +241,7 @@ abstract final class S {
     FoodCategory.breakfast => 'Śniadania',
     FoodCategory.desserts => 'Desery',
     FoodCategory.fastFood => 'Fast food',
+    FoodCategory.stations => 'Sklepy i stacje',
     FoodCategory.baked => 'Pieczywo',
     FoodCategory.fruit => 'Owoce',
     FoodCategory.vegetables => 'Warzywa i strączki',
@@ -698,7 +700,8 @@ abstract final class S {
   static String clearCacheDone(int n) => 'Usunięto z pamięci: ${itemsCount(n)}';
   static const deleteAll = 'Usuń wszystkie dane';
   static const deleteAllBody =
-      'Usuniesz dziennik, profil i cel, własne produkty, dania oraz '
+      'Usuniesz dziennik, profil i cel, wagę, własne produkty i dania, '
+      'plan posiłków, kalendarz, wodę i suplementy, plan treningowy oraz '
       'ustawienia. Tego nie da się cofnąć.';
   static const deleteAllConfirm = 'Usuń wszystko';
 

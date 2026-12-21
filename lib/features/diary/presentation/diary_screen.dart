@@ -23,6 +23,7 @@ import '../domain/meal_type.dart';
 import '../domain/nutrition_calc.dart';
 import 'diary_providers.dart';
 import 'week_strip.dart';
+import '../../stores/presentation/store_badge.dart';
 
 class DiaryScreen extends ConsumerWidget {
   const DiaryScreen({super.key});
@@ -465,13 +466,23 @@ class _EntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  entry.productName,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        entry.productName,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (entry.stores.isNotEmpty) ...[
+                      const SizedBox(width: 6),
+                      StoreBadges(entry.stores, size: 16, max: 2),
+                    ],
+                  ],
                 ),
                 Text(
                   '${formatAmount(entry.amount, entry.unit)} · '

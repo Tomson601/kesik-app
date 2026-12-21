@@ -4,6 +4,7 @@ import '../../../core/models/nutriments.dart';
 import '../../../core/models/nutrition_unit.dart';
 import '../../diary/domain/diary_entry.dart';
 import '../../diary/domain/meal_type.dart';
+import '../../stores/domain/store.dart';
 
 /// Planned meals in the `meal_plan` table. A planned item has the same shape
 /// as a diary entry, so [DiaryEntry] is reused (its `date` is the planned
@@ -65,6 +66,7 @@ class MealPlanRepository {
     'protein_100': e.per100.protein,
     'fat_100': e.per100.fat,
     'carbs_100': e.per100.carbs,
+    'stores': joinStoreIds(e.stores),
   };
 
   static DiaryEntry itemFromRow(Map<String, Object?> row) => DiaryEntry(
@@ -82,5 +84,6 @@ class MealPlanRepository {
       fat: (row['fat_100'] as num?)?.toDouble(),
       carbs: (row['carbs_100'] as num?)?.toDouble(),
     ),
+    stores: parseStoreIds(row['stores']),
   );
 }

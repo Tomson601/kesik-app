@@ -17,6 +17,7 @@ class Product {
     this.servingQuantity,
     this.source = ProductSource.off,
     this.photoPath,
+    this.stores = const [],
   });
 
   final String barcode;
@@ -39,6 +40,10 @@ class Product {
   /// recipes.
   final String? photoPath;
 
+  /// Ids of stores selling the product (see `stores` in
+  /// lib/features/stores/domain/store.dart), in display order.
+  final List<String> stores;
+
   bool get isUserProduct => source == ProductSource.user;
 
   bool get isRecipe => source == ProductSource.recipe;
@@ -57,6 +62,9 @@ class Product {
     servingQuantity: parseNullableDouble(json['servingQuantity']),
     source: ProductSource.fromName(json['source'] as String?),
     photoPath: parseNullableString(json['photoPath']),
+    stores: [
+      for (final id in json['stores'] as List? ?? const []) id as String,
+    ],
   );
 
   Map<String, dynamic> toJson() => {
@@ -71,6 +79,7 @@ class Product {
     'servingQuantity': servingQuantity,
     'source': source.name,
     'photoPath': photoPath,
+    'stores': stores,
   };
 
   Product copyWith({
@@ -86,6 +95,7 @@ class Product {
     ProductSource? source,
     String? photoPath,
     bool clearPhoto = false,
+    List<String>? stores,
   }) => Product(
     barcode: barcode ?? this.barcode,
     name: name ?? this.name,
@@ -98,6 +108,7 @@ class Product {
     servingQuantity: servingQuantity ?? this.servingQuantity,
     source: source ?? this.source,
     photoPath: clearPhoto ? null : photoPath ?? this.photoPath,
+    stores: stores ?? this.stores,
   );
 
   @override
@@ -113,7 +124,8 @@ class Product {
       other.packageQuantity == packageQuantity &&
       other.servingQuantity == servingQuantity &&
       other.source == source &&
-      other.photoPath == photoPath;
+      other.photoPath == photoPath &&
+      _sameList(other.stores, stores);
 
   @override
   int get hashCode => Object.hash(
@@ -128,8 +140,17 @@ class Product {
     servingQuantity,
     source,
     photoPath,
+    Object.hashAll(stores),
   );
 
   @override
   String toString() => 'Product($barcode, $name)';
+}
+
+bool _sameList(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }

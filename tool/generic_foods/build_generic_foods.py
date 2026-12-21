@@ -10,6 +10,10 @@ Sources:
 - fast_food_pl.csv (this folder): items of Polish fast-food chains, values
   per 100 g copied from the chains' official nutrition tables
   (see FAST_FOOD_SOURCES).
+- stations_pl.csv (this folder): food sold at fuel stations, values per
+  100 g copied from the chains' official nutrition tables (see
+  STATION_SOURCES). Rows whose energy does not match the macros
+  (4/4/9 kcal per g, +-15%) are rejected as copy errors.
 - Google AIY Vision food classifier V1 (Apache 2.0), TFLite, 2024 classes.
 
 Usage:
@@ -51,8 +55,16 @@ FAST_FOOD_SOURCES = {
     "kfc": "KFC Polska, tabela wartości odżywczych (kfc.pl, 23.11.2026)",
 }
 
+STATION_SOURCES = {
+    "circlek": "Circle K Polska, Food Information (foodinfo.circlekeurope.com/pl, 12.2026)",
+    "bp": "BP Polska, Wild Bean Cafe: wykaz składników i alergenów oraz wartości odżywcze (bp.com, aktualizacja 07.12.2026)",
+}
+
+# Display name of each station chain (brand of its foods).
+STATION_NAMES = {"circlek": "Circle K", "bp": "BP"}
+
 # Bump when the JSON format or content changes (read by the app).
-DATASET_VERSION = 1
+DATASET_VERSION = 2
 
 # Nutrient ids: SR Legacy uses FDC ids, FNDDS uses the legacy numbers.
 NUTRIENTS = {
@@ -65,8 +77,14 @@ NUTRIENTS = {
 CATEGORIES = {
     "soups", "mains", "sides", "salads", "breakfast", "baked", "desserts",
     "fruit", "vegetables", "dairy", "meat_fish", "grains", "extras",
-    "fast_food",
+    "fast_food", "stations",
 }
+
+
+def energy_mismatch(kcal, protein, fat, carbs):
+    """True when kcal differs from 4p + 4c + 9f by more than 15%."""
+    expected = 4 * protein + 4 * carbs + 9 * fat
+    return abs(kcal - expected) > 0.15 * max(kcal, expected)
 
 
 def download(url, path):
@@ -143,6 +161,8 @@ def main():
         generic = list(csv.DictReader(f))
     with open(os.path.join(HERE, "fast_food_pl.csv"), encoding="utf-8") as f:
         fast_food = list(csv.DictReader(f))
+    with open(os.path.join(HERE, "stations_pl.csv"), encoding="utf-8") as f:
+        stations = list(csv.DictReader(f))
 
     nutrients = usda_nutrients(args.cache, {row["usda"] for row in generic})
 
@@ -192,6 +212,25 @@ def main():
             "source": row["source"],
         })
 
+    for row in stations:
+        values = {k: float(row[k]) for k in ("kcal", "protein", "fat", "carbs")}
+        if row["store"] not in STATION_NAMES or row["source"] not in STATION_SOURCES:
+            errors.append(f"{row['id']}: unknown store/source")
+        if energy_mismatch(**values):
+            errors.append(f"{row['id']}: kcal does not match macros")
+        foods.append({
+            "id": row["id"],
+            "name": row["name"],
+            "brand": STATION_NAMES.get(row["store"]),
+            "category": "stations",
+            **values,
+            "unit": "g",
+            "serving": float(row["serving"]) if row["serving"] else None,
+            "labels": [],
+            "source": row["source"],
+            "store": row["store"],
+        })
+
     ids = [food["id"] for food in foods]
     duplicates = {i for i in ids if ids.count(i) > 1}
     if duplicates:
@@ -204,6 +243,7 @@ def main():
         "sources": {
             "usda": "USDA FoodData Central (FNDDS 2021-2023, SR Legacy), public domain",
             **FAST_FOOD_SOURCES,
+            **STATION_SOURCES,
         },
         "foods": foods,
     }
@@ -218,7 +258,8 @@ def main():
         f.write("\n".join(labels) + "\n")
 
     mapped = len(seen_labels)
-    print(f"{len(foods)} foods ({len(fast_food)} fast food), "
+    print(f"{len(foods)} foods ({len(fast_food)} fast food, "
+          f"{len(stations)} from stations), "
           f"{mapped} of {len(labels)} model classes mapped -> {args.out}")
 
 

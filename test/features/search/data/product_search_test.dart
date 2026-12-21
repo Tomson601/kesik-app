@@ -29,6 +29,7 @@ void main() {
           'brand': 'Sante',
           'kcal': 620,
           'popularity': 90,
+          'stores': 'biedronka,lidl',
         },
         {
           'barcode': '3',
@@ -52,6 +53,7 @@ void main() {
           'name': 'Sok z jabłek',
           'kcal': 45,
           'lemmas': 'sok z jablko',
+          'stores': 'lidl',
         },
       ],
       wordForms: {'maslem': 'maslo', 'jablek': 'jablka jablko'},
@@ -97,6 +99,41 @@ void main() {
 
     final apples = await bundled.search(['jablko']);
     expect(apples.single.barcode, '5');
+  });
+
+  test('store filter narrows results and lists a store without a query', () {
+    return Future.wait([
+      bundled.find('2').then((p) => expect(p!.stores, ['biedronka', 'lidl'])),
+      bundled.find('1').then((p) => expect(p!.stores, isEmpty)),
+      bundled
+          .search(['maslo'], store: 'lidl')
+          .then((r) => expect(r.map((p) => p.barcode), ['2'])),
+      bundled
+          .search(const [], store: 'lidl')
+          .then((r) => expect(r.map((p) => p.barcode), ['2', '5'])),
+      bundled.search(const [], store: 'zabka').then((r) => expect(r, isEmpty)),
+      bundled.search(const []).then((r) => expect(r, isEmpty)),
+    ]);
+  });
+
+  test('repository filters cached products by store too', () async {
+    final cacheDb = await openTestDatabase();
+    addTearDown(cacheDb.close);
+    final cache = SqfliteProductLocalSource(cacheDb);
+    await cache.save(
+      const Product(barcode: '9', name: 'Kanapka', stores: ['zabka']),
+    );
+    await cache.save(const Product(barcode: '8', name: 'Kanapka domowa'));
+
+    final repo = ProductSearchRepository(cacheDb: cacheDb, bundled: bundled);
+    expect(
+      (await repo.search('kanapka', store: 'zabka')).map((p) => p.barcode),
+      ['9'],
+    );
+    expect((await repo.search('', store: 'lidl')).map((p) => p.barcode), [
+      '2',
+      '5',
+    ]);
   });
 
   test('lemmasFor always includes the token itself', () async {
