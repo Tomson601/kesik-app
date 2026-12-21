@@ -16,6 +16,8 @@ class Product {
     this.packageQuantity,
     this.servingQuantity,
     this.source = ProductSource.off,
+    this.photoPath,
+    this.stores = const [],
   });
 
   final String barcode;
@@ -34,6 +36,14 @@ class Product {
 
   final ProductSource source;
 
+  /// The user's own photo (file in app storage), for user products and
+  /// recipes.
+  final String? photoPath;
+
+  /// Ids of stores selling the product (see `stores` in
+  /// lib/features/stores/domain/store.dart), in display order.
+  final List<String> stores;
+
   bool get isUserProduct => source == ProductSource.user;
 
   bool get isRecipe => source == ProductSource.recipe;
@@ -51,6 +61,10 @@ class Product {
     packageQuantity: parseNullableDouble(json['packageQuantity']),
     servingQuantity: parseNullableDouble(json['servingQuantity']),
     source: ProductSource.fromName(json['source'] as String?),
+    photoPath: parseNullableString(json['photoPath']),
+    stores: [
+      for (final id in json['stores'] as List? ?? const []) id as String,
+    ],
   );
 
   Map<String, dynamic> toJson() => {
@@ -64,6 +78,8 @@ class Product {
     'packageQuantity': packageQuantity,
     'servingQuantity': servingQuantity,
     'source': source.name,
+    'photoPath': photoPath,
+    'stores': stores,
   };
 
   Product copyWith({
@@ -77,6 +93,9 @@ class Product {
     double? packageQuantity,
     double? servingQuantity,
     ProductSource? source,
+    String? photoPath,
+    bool clearPhoto = false,
+    List<String>? stores,
   }) => Product(
     barcode: barcode ?? this.barcode,
     name: name ?? this.name,
@@ -88,6 +107,8 @@ class Product {
     packageQuantity: packageQuantity ?? this.packageQuantity,
     servingQuantity: servingQuantity ?? this.servingQuantity,
     source: source ?? this.source,
+    photoPath: clearPhoto ? null : photoPath ?? this.photoPath,
+    stores: stores ?? this.stores,
   );
 
   @override
@@ -102,7 +123,9 @@ class Product {
       other.unit == unit &&
       other.packageQuantity == packageQuantity &&
       other.servingQuantity == servingQuantity &&
-      other.source == source;
+      other.source == source &&
+      other.photoPath == photoPath &&
+      _sameList(other.stores, stores);
 
   @override
   int get hashCode => Object.hash(
@@ -116,8 +139,18 @@ class Product {
     packageQuantity,
     servingQuantity,
     source,
+    photoPath,
+    Object.hashAll(stores),
   );
 
   @override
   String toString() => 'Product($barcode, $name)';
+}
+
+bool _sameList(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }

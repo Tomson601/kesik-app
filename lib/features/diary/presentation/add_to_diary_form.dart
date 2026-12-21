@@ -12,21 +12,30 @@ import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
 import '../domain/nutrition_calc.dart';
 import '../domain/quick_portions.dart';
+import '../../planner/presentation/planner_providers.dart';
 import '../../settings/presentation/settings_providers.dart';
 import 'diary_providers.dart';
 
-/// Amount + meal type form that adds [product] to the selected day.
+/// Amount + meal type form that adds [product] to the selected day, or
+/// plans it for a day.
+///
+/// With [planDate] the main action adds to the plan on that day; otherwise
+/// it adds to the diary and a second button plans it for a picked day.
 class AddToDiaryForm extends ConsumerStatefulWidget {
   const AddToDiaryForm({
     super.key,
     required this.product,
     this.initialMealType,
+    this.planDate,
     this.onAdded,
+    this.onPlanned,
   });
 
   final Product product;
   final MealType? initialMealType;
+  final DateTime? planDate;
   final VoidCallback? onAdded;
+  final void Function(DateTime day)? onPlanned;
 
   @override
   ConsumerState<AddToDiaryForm> createState() => _AddToDiaryFormState();
@@ -74,27 +83,31 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
     setState(() => _amountController.text = formatNumber(amount));
   }
 
-  Future<void> _save() async {
+  /// Adds to the diary, or to the plan on [planDay].
+  Future<void> _save({DateTime? planDay}) async {
     final amount = _amount;
     if (amount == null || _saving) return;
     setState(() => _saving = true);
     final product = widget.product;
+    final entry = DiaryEntry(
+      barcode: product.barcode,
+      productName: product.name ?? S.unnamedProduct,
+      amount: amount,
+      unit: product.unit,
+      mealType: _mealType,
+      date: diaryDateKey(planDay ?? ref.read(selectedDateProvider)),
+      createdAt: DateTime.now(),
+      per100: product.nutriments,
+      stores: product.stores,
+    );
     try {
-      await ref
-          .read(diaryControllerProvider)
-          .add(
-            DiaryEntry(
-              barcode: product.barcode,
-              productName: product.name ?? S.unnamedProduct,
-              amount: amount,
-              unit: product.unit,
-              mealType: _mealType,
-              date: diaryDateKey(ref.read(selectedDateProvider)),
-              createdAt: DateTime.now(),
-              per100: product.nutriments,
-            ),
-          );
-      widget.onAdded?.call();
+      if (planDay != null) {
+        await ref.read(mealPlanControllerProvider).add(entry);
+        widget.onPlanned?.call(planDay);
+      } else {
+        await ref.read(diaryControllerProvider).add(entry);
+        widget.onAdded?.call();
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -103,6 +116,18 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _planForPickedDay() async {
+    final today = dateOnly(DateTime.now());
+    final day = await showDatePicker(
+      context: context,
+      initialDate: today.add(const Duration(days: 1)),
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
+      helpText: S.planForDay,
+    );
+    if (day != null && mounted) await _save(planDay: day);
   }
 
   String _portionLabel(QuickPortion p) {
@@ -234,11 +259,29 @@ class _AddToDiaryFormState extends ConsumerState<AddToDiaryForm> {
               ],
             ),
           ),
-        FilledButton.icon(
-          onPressed: amount == null || _saving ? null : _save,
-          icon: const Icon(Icons.add_rounded),
-          label: Text(S.addToDiaryKcal(formatKcal(portion?.kcal))),
-        ),
+        if (widget.planDate case final planDate?)
+          FilledButton.icon(
+            onPressed: amount == null || _saving
+                ? null
+                : () => _save(planDay: planDate),
+            icon: const Icon(Icons.event_available_rounded),
+            label: Text(
+              S.addToPlanKcal(S.shortDate(planDate), formatKcal(portion?.kcal)),
+            ),
+          )
+        else ...[
+          FilledButton.icon(
+            onPressed: amount == null || _saving ? null : _save,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(S.addToDiaryKcal(formatKcal(portion?.kcal))),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: amount == null || _saving ? null : _planForPickedDay,
+            icon: const Icon(Icons.event_rounded),
+            label: const Text(S.planForDay),
+          ),
+        ],
       ],
     );
   }

@@ -1,0 +1,167 @@
+id,name,category,usda,unit,serving,labels
+pierogi,Pierogi,mains,F2708720,g,250,Pierogi|Pirozhki|Kalduny
+golabki,Gołąbki,mains,F2706620,g,300,Gołąbki|Cabbage roll|Sarma
+kotlet-schabowy,Kotlet schabowy,mains,S173819,g,150,Kotlet schabowy|Schnitzel|Escalope|Tonkatsu|Karađorđeva šnicla|Cordon bleu
+kotlet-z-kurczaka,Kotlet z kurczaka panierowany,mains,F2706089,g,150,Chicken fingers|Chicken Française
+kopytka,Kopytka,mains,F2708722,g,250,Kopytka|Knedle|Schupfnudel|Halušky|Bryndzové halušky
+zrazy,Zrazy wołowe,mains,F2706733,g,200,Zrazy|Rinflajš
+placki-ziemniaczane,Placki ziemniaczane,mains,F2709552,g,200,Rösti|Boxty|Kartoffelkäse
+nalesniki,Naleśniki,mains,F2708342,g,200,Crêpe|Palatschinke|Syrniki
+nalesniki-z-dzemem,Naleśniki z dżemem,mains,F2708037,g,200,
+racuchy,Racuchy,mains,F2708304,g,150,Racuchy|Pancake|Pannenkoek|Poffertjes
+gulasz,Gulasz wołowy,mains,S173330,g,300,Goulash|Gulyásleves|Chicken paprikash|Beef Stroganoff|American goulash|Ragout
+pulpety,Pulpety w sosie,mains,F2706467,g,250,Meatball|Köttbullar|Frikadeller|Smyrna meatballs|Ćevapi|Kofta
+pieczen-rzymska,Pieczeń rzymska,mains,F2706946,g,150,Meatloaf
+papryka-faszerowana,Papryka faszerowana,mains,F2709073,g,300,Stuffed peppers|Punjena paprika|Dolma
+krokiety,Krokiety,mains,F2706508,g,150,Croquette|Korokke
+watrobka,Wątróbka z cebulą,mains,F2706876,g,200,Liver and onions|Calf's liver and bacon
+tatar,Tatar wołowy,mains,F2706394,g,150,Steak tartare
+stek,Stek wołowy,mains,F2705824,g,200,Delmonico steak|London broil|Steak Diane|Churrasco|Surf and turf|Bife a cavalo
+pieczen-wieprzowa,Pieczeń wieprzowa,mains,F2705882,g,150,Flæskesteg|Schweinshaxe|Suckling pig|Roast beef|Sauerbraten|Tafelspitz
+kurczak-smazony,Kurczak smażony,mains,F2706102,g,200,Fried chicken|Crispy fried chicken|Hot chicken|Chicken nugget|Buffalo wing
+kurczak-curry,Kurczak curry,mains,F2706437,g,300,Chicken curry|Butter chicken|Tandoori chicken|Chicken karahi
+ryba-smazona,Ryba smażona,mains,F2706244,g,200,Fried fish|Ikan goreng
+losos-pieczony,Łosoś pieczony,meat_fish,S175168,g,150,
+losos-wedzony,Łosoś wędzony,meat_fish,F2706292,g,80,Gravlax
+sledz,Śledź,meat_fish,F2706261,g,100,Rollmops|Dressed herring|Kipper
+kielbasa,Kiełbasa,meat_fish,S172954,g,100,Kielbasa|Sausage|Bratwurst|Maxwell Street Polish|Debrecener|Prinskorv|Fläskkorv
+kaszanka,Kaszanka,meat_fish,F2706173,g,150,Black pudding|Moronga|Blodpalt
+pasztet,Pasztet,meat_fish,S172930,g,50,Pâté|Liver pâté
+szynka,Szynka,meat_fish,F2706206,g,50,Prosciutto|Jamón|Jamón serrano
+hot-dog,Hot dog,fast_food,F2706166,g,100,Hot dog|Chicago-style hot dog|Chili dog|Corn dog
+hamburger,Hamburger,fast_food,F2706920,g,200,Hamburger|Patty melt|Veggie burger|Buffalo burger
+cheeseburger,Cheeseburger,fast_food,F2706888,g,200,Cheeseburger|Jucy Lucy
+pizza,Pizza,fast_food,F2708658,g,250,Neapolitan pizza|New York-style pizza|Chicago-style pizza|Detroit-style pizza|St. Louis-style pizza|California-style pizza|New Haven-style pizza|Quad City-style pizza|Pizza bagel
+kebab,Kebab,fast_food,F2706962,g,300,Gyro|Shawarma|Souvlaki|Shish taouk
+burrito,Burrito,fast_food,F2708534,g,250,Burrito|Mission burrito|Chimichanga|Wrap
+taco,Taco,fast_food,F2708514,g,150,Taco|Tostada|Al pastor
+quesadilla,Quesadilla,fast_food,F2708590,g,200,Quesadilla|Sincronizada
+nachos,Nachos,fast_food,F2708576,g,150,Nachos|Totopo
+frytki,Frytki,sides,F2709456,g,150,Cheese fries|Carne asada fries
+falafel,Falafel,mains,F2707408,g,100,Falafel
+spaghetti-bolognese,Spaghetti bolognese,mains,S167680,g,350,Spaghetti|Johnny Marzetti|American chop suey
+lasagne,Lasagne,mains,F2708750,g,350,Lasagne|Pastitsio|Moussaka
+paella,Paella,mains,F2706723,g,350,Paella|Arròs negre|Arroz con pollo
+ryz-smazony,Ryż smażony,mains,S167668,g,300,Fried rice|Yangzhou fried rice|Thai fried rice|Kimchi fried rice
+sushi,Sushi,mains,F2708959,g,200,Sushi|Gimbap|Onigiri
+ramen,Ramen,soups,F2709153,g,500,Ramen|Udon|Beef noodle soup|Wonton noodles|Okinawa soba
+pho,Pho,soups,F2707124,g,500,Pho|Bún bò Huế
+pad-thai,Pad thai,mains,F2708804,g,300,Pad thai|Chow mein|Lo mein|Yakisoba|Drunken noodles
+pierozki-azjatyckie,Pierożki azjatyckie,mains,F2708708,g,200,Jiaozi|Dumpling|Wonton|Shumai|Har gow|Xiaolongbao|Mandu-guk|Khinkali|Manti
+omlet,Omlet,breakfast,F2707200,g,150,Omelette|Hangtown fry|Menemen
+jajecznica,Jajecznica,breakfast,F2707200,g,150,Stir-fried tomato and scrambled eggs|Shakshouka
+jajko-gotowane,Jajko gotowane,breakfast,S173424,g,50,
+jajko-sadzone,Jajko sadzone,breakfast,S173423,g,50,Eggs Benedict|Huevos rancheros
+jajka-faszerowane,Jajka faszerowane,breakfast,F2707181,g,100,Deviled egg
+grzanki-francuskie,Tosty francuskie,breakfast,F2708335,g,150,French toast
+gofry,Gofry,desserts,F2708325,g,100,Waffle|Chicken and waffles
+owsianka,Owsianka,breakfast,F2708381,g,250,Congee
+platki-owsiane,Płatki owsiane,grains,S173904,g,50,Muesli
+kanapka,Kanapka z szynką i serem,breakfast,F2706954,g,150,Sandwich|Ham and cheese sandwich|Club sandwich|Cheese sandwich|Submarine sandwich|BLT
+barszcz,Barszcz czerwony,soups,F2710105,g,300,Borscht
+grochowka,Grochówka,soups,F2707458,g,300,Pea soup
+kapusniak,Kapuśniak,soups,F2710116,g,300,Cabbage soup|Shchi|Solyanka
+rosol,Rosół z makaronem,soups,F2709149,g,300,Caldo de pollo|Samgye-tang|Hochzeitssuppe
+zupa-pomidorowa,Zupa pomidorowa,soups,F2709757,g,300,Tomato and egg soup
+zupa-ogorkowa,Zupa ogórkowa,soups,F2709556,g,300,Rassolnik|Cucumber soup
+zupa-ziemniaczana,Zupa ziemniaczana,soups,F2709556,g,300,Leek soup|Vichyssoise|Cullen skink
+zupa-fasolowa,Zupa fasolowa,soups,F2707457,g,300,Senate bean soup|Fasolada|Pasulj
+zupa-jarzynowa,Zupa jarzynowa,soups,F2710113,g,300,Minestrone|Ribollita|Scotch broth
+zupa-rybna,Zupa rybna,soups,F2707143,g,300,Ukha|Fisherman's soup|Bouillabaisse|Psarosoupa
+flaki,Flaki,soups,S168069,g,300,Tripe soup|Tripe|Menudo
+zurek,Żurek,soups,F2709557,g,300,West Slavic fermented cereal soups
+ziemniaki-gotowane,Ziemniaki gotowane,sides,S170440,g,200,Salt potatoes
+ziemniaki-puree,Ziemniaki puree,sides,F2709499,g,200,Mashed potato|Colcannon|Champ|Stamppot
+ziemniak-pieczony,Ziemniak pieczony,sides,F2709383,g,200,Baked potato|Potato skins
+ziemniaki-opiekane,Ziemniaki opiekane,sides,F2709474,g,200,Home fries|Potato wedges|Potatoes O'Brien|Pyttipanna
+ryz-bialy,Ryż biały,sides,F2708408,g,150,White rice|Coconut rice
+ryz-brazowy,Ryż brązowy,sides,F2708414,g,150,
+makaron,Makaron gotowany,sides,S169737,g,150,Spaghetti aglio e olio
+kluski,Kluski,sides,S169732,g,150,Spätzle|Mlinci|Garganelli
+kasza-gryczana,Kasza gryczana,sides,S170686,g,150,
+kasza-jeczmienna,Kasza jęczmienna,sides,S170285,g,150,
+kasza-jaglana,Kasza jaglana,sides,S168871,g,150,
+kuskus,Kuskus,sides,F2708441,g,150,Couscous
+ogorek-kiszony,Ogórek kiszony,vegetables,F2710078,g,60,Pickled cucumber
+kapusta-kiszona,Kapusta kiszona,vegetables,S169279,g,100,
+mizeria,Surówka z kapusty (coleslaw),salads,F2709815,g,150,Coleslaw|Curtido
+salatka-jarzynowa,Sałatka jarzynowa,salads,F2709543,g,150,Salată de boeuf|Vinegret
+salatka-ziemniaczana,Sałatka ziemniaczana,salads,F2709541,g,150,Potato salad
+salatka-grecka,Sałatka grecka,salads,F2709830,g,200,Greek salad|Fattoush
+salatka-warzywna,Sałatka z warzyw,salads,F2709830,g,200,Garden salad|Caprese salad|Salade niçoise|Kachumbari
+leczo,Leczo,mains,F2710028,g,300,Lecsó|Ratatouille|Pisto|Piperade|Ajapsandali
+hummus,Hummus,extras,F2707402,g,50,Hummus|Baba ghanoush
+sernik,Sernik,desserts,F2707861,g,120,Cheesecake|Ostkaka
+szarlotka,Szarlotka,desserts,S175032,g,120,Apple pie|Apple cake|Apple strudel|Strudel|Apple crisp|Tarte Tatin
+paczek,Pączek,desserts,F2708074,g,80,Pączki|Berliner|Krofne
+donut,Donut,desserts,F2708062,g,70,Doughnut|Boston cream doughnut|Maple bacon donut|Cronut
+babka,Babka drożdżowa,desserts,F2707677,g,80,Babka|Gugelhupf|Bundt cake|Kulich|Panettone|Pound cake|Paska
+makowiec,Makowiec,desserts,F2707677,g,80,Makowiec|Nut roll|Kalach
+mazurek,Mazurek,desserts,F2707910,g,60,Mazurek
+faworki,Faworki,desserts,F2708062,g,50,Angel wings
+kremowka,Kremówka,desserts,F2708029,g,120,Mille-feuille|Tompouce
+eklerka,Eklerka,desserts,F2708031,g,80,Éclair|Profiterole
+beza,Beza,desserts,F2707297,g,30,Meringue|Eton mess
+brownie,Brownie,desserts,F2707904,g,70,Chocolate brownie|Blondie
+muffin,Muffin,desserts,F2707829,g,100,Cupcake|Poppyseed muffin
+cynamonka,Bułka cynamonowa,desserts,S172079,g,90,Cinnamon roll|Chelsea bun
+ciastka,Ciastka z czekoladą,desserts,F2707909,g,30,Chocolate chip cookie|Butter cookie|Peanut butter cookie|Snickerdoodle
+lody,Lody waniliowe,desserts,F2705630,g,100,Frozen yogurt
+deser-lodowy,Deser lodowy,desserts,F2705658,g,150,Sundae|Banana split|Knickerbocker glory
+ryz-na-mleku,Ryż na mleku,desserts,S168063,g,250,Rice pudding|Kheer|Risalamande
+krowki,Krówki,desserts,F2710354,g,30,Krówki|Fudge|Dulce de leche|Caramel
+chleb-zytni,Chleb żytni,baked,F2707755,g,40,Rye bread
+chleb-pszenny,Chleb pszenny,baked,S174925,g,40,
+bulka,Bułka pszenna,baked,S172793,g,50,
+jablko,Jabłko,fruit,S171688,g,180,
+banan,Banan,fruit,S173944,g,120,
+pomarancza,Pomarańcza,fruit,S169097,g,150,
+gruszka,Gruszka,fruit,S169118,g,170,
+truskawki,Truskawki,fruit,F2709283,g,150,
+winogrona,Winogrona,fruit,S174683,g,150,
+borowki,Borówki,fruit,F2709275,g,125,
+maliny,Maliny,fruit,F2709281,g,125,
+sliwki,Śliwki,fruit,S169949,g,150,
+czeresnie,Czereśnie,fruit,S171719,g,150,
+arbuz,Arbuz,fruit,F2709270,g,300,
+kiwi,Kiwi,fruit,S168153,g,75,
+awokado,Awokado,fruit,S171705,g,100,
+pomidor,Pomidor,vegetables,S170457,g,120,
+ogorek,Ogórek,vegetables,S168409,g,150,
+marchew,Marchew,vegetables,F2709660,g,80,
+brokul,Brokuł,vegetables,F2709643,g,150,
+kalafior,Kalafior,vegetables,F2709777,g,150,
+kapusta,Kapusta biała,vegetables,S169975,g,100,
+papryka,Papryka czerwona,vegetables,F2709801,g,150,
+cebula,Cebula,vegetables,F2709795,g,100,
+salata,Sałata lodowa,vegetables,S169248,g,50,
+buraki,Buraki gotowane,vegetables,S169146,g,150,
+pieczarki,Pieczarki,vegetables,S169251,g,100,
+szpinak,Szpinak,vegetables,F2709614,g,100,
+groszek,Groszek zielony,vegetables,F2709962,g,100,
+kukurydza,Kukurydza konserwowa,vegetables,S169216,g,80,Elote
+fasola,Fasola czerwona gotowana,vegetables,S175194,g,150,
+ciecierzyca,Ciecierzyca gotowana,vegetables,S173757,g,150,
+soczewica,Soczewica gotowana,vegetables,S172421,g,150,
+piers-z-kurczaka,Pierś z kurczaka pieczona,meat_fish,S171477,g,150,
+tunczyk,Tuńczyk w wodzie,meat_fish,S173709,g,100,
+boczek,Boczek pieczony,meat_fish,S167914,g,30,
+mleko,Mleko 2%,dairy,S171267,ml,250,
+kefir,Kefir,dairy,F2705394,ml,250,
+jogurt-naturalny,Jogurt naturalny,dairy,S171284,g,150,
+twarog,Twaróg półtłusty,dairy,S172182,g,100,
+ser-zolty,Ser żółty (gouda),dairy,S171241,g,30,
+feta,Ser feta,dairy,F2705714,g,50,
+mozzarella,Mozzarella,dairy,S170845,g,60,
+serek-smietankowy,Serek śmietankowy,dairy,S173418,g,30,
+smietana,Śmietana 18%,dairy,F2705614,g,30,
+maslo,Masło,extras,S173410,g,10,
+oliwa,Oliwa z oliwek,extras,S171413,ml,10,
+cukier,Cukier,extras,S169655,g,5,
+miod,Miód,extras,F2710281,g,20,
+orzechy-wloskie,Orzechy włoskie,extras,S170187,g,30,
+migdaly,Migdały,extras,S170567,g,30,
+maslo-orzechowe,Masło orzechowe,extras,S172470,g,20,
+czekolada-gorzka,Czekolada gorzka,extras,S170273,g,25,
+majonez,Majonez light,extras,F2710220,g,15,
+ketchup,Ketchup,extras,F2709733,g,20,

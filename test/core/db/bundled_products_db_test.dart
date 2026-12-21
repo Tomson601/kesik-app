@@ -93,7 +93,7 @@ void main() {
     await factory.writeDatabaseBytes(
       p.join(
         await factory.getDatabasesPath(),
-        bundledImagesFileName(bundledDbVersion, 0),
+        bundledImagesFileName(imagePackVersion, 0),
       ),
       shard0,
     );
@@ -110,7 +110,7 @@ void main() {
     expect(
       imagePackUrl(3).toString(),
       'https://github.com/Tomson601/kesik-app/releases/download/'
-      'images-v$bundledDbVersion/products_pl_images_3.db',
+      'images-v$imagePackVersion/products_pl_images_3.db',
     );
   });
 }

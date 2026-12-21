@@ -1,0 +1,35 @@
+{
+ "_comment": "Stores shown as badges. `aliases`: normalized OFF `stores` values (equal, or followed by a space). `brands`: normalized private-label brands taken from the chains' own brand pages (see brand_sources). Must match lib/features/stores/domain/store.dart (checked by test/features/stores/store_test.dart).",
+ "brand_sources": {
+  "lidl": "https://www.lidl.pl/c/nasze-marki/s10008065 (12.2026)",
+  "aldi": "https://www.aldi.pl/nasze-marki.html (12.2026)",
+  "zabka": "https://www.zabka.pl/tylko-w-zabce/ (12.2026)",
+  "dino": "https://www.marketdino.pl/marki-wlasne (12.2026)",
+  "netto": "https://www.netto.pl/marki-wlasne/ (12.2026)",
+  "stokrotka": "https://stokrotka.pl/nasze-marki-i-uslugi/ (12.2026)",
+  "lewiatan": "https://lewiatan.pl/produkty (12.2026)"
+ },
+ "_ignore": "Store names that start like an alias but are another chain (German Netto Marken-Discount).",
+ "ignore": ["netto md", "netto marken discount"],
+ "stores": [
+  {"id": "zabka", "aliases": ["zabka", "zabka nano"], "brands": ["zabka", "good mood", "szamamm", "tomcio paluch", "dobra karma", "wycisk", "foodini", "s what a shot", "haps", "od nowa"]},
+  {"id": "biedronka", "aliases": ["biedronka"], "brands": ["biedronka"]},
+  {"id": "lidl", "aliases": ["lidl"], "brands": ["lidl", "alesto", "argus", "bellarom", "baresa", "bon gelati", "crownfield", "cukiernia lidla", "piekarnia lidla", "fin carre", "freeway", "freshona", "j d gross", "perlenbacher", "pikok", "pilos", "piratki", "pure taste", "saguaro", "solevita"]},
+  {"id": "aldi", "aliases": ["aldi"], "brands": ["aldi", "milsani", "choceur", "all seasons", "albona", "asia green garden", "back family", "barissimo", "bellasan", "biscotto", "daliycious", "dobre plony", "delikato", "golden bridge", "golden seafood", "gourmet finest cuisine", "grandessa", "la finesse", "le gusto", "lyttos", "miesne specjaly", "moser roth", "my vay", "mucci", "rio d oro", "sun snacks", "sweet land", "wesoly kurnik", "wedliniarnia"]},
+  {"id": "kaufland", "aliases": ["kaufland"], "brands": ["kaufland"]},
+  {"id": "carrefour", "aliases": ["carrefour"], "brands": ["carrefour", "carrefour bio", "carrefour classic", "carrefour extra", "carrefour sensation", "carrefour veggie", "carrefour kids"]},
+  {"id": "auchan", "aliases": ["auchan"], "brands": ["auchan", "auchan bio"]},
+  {"id": "netto", "aliases": ["netto"], "brands": ["happy vege", "sereno", "prosto z pieca", "z zieleniaka", "millu", "miletto", "la campagna", "od kokoszki"]},
+  {"id": "dino", "aliases": ["dino", "market dino", "dino polska"], "brands": ["agro rydzyna", "aqua fruta", "aqua zdroj", "bakaliowy snack", "bakaliowy targ", "big snack", "bistro smaku", "browarne", "bystry zdroj", "cukiernia smaku", "deliss", "delizki", "fabrico gusto", "fruzi kids", "govita", "ice fun", "krasula", "kuchnia smaku", "mrozny ogrod", "natural meal", "proup", "suszone z natury", "warzyw moc", "wedzarnia smaku", "zlote lany"]},
+  {"id": "stokrotka", "aliases": ["stokrotka"], "brands": ["delito"]},
+  {"id": "lewiatan", "aliases": ["lewiatan"], "brands": ["ale dobre", "baila", "bakalje", "pani kuki", "vegelogy", "wyborne wedliny", "prosto z mleka", "cream it", "goldbrayner"]},
+  {"id": "intermarche", "aliases": ["intermarche"], "brands": []},
+  {"id": "polomarket", "aliases": ["polomarket", "polo market"], "brands": []},
+  {"id": "centrum", "aliases": ["delikatesy centrum"], "brands": []},
+  {"id": "spolem", "aliases": ["spolem", "pss spolem"], "brands": []},
+  {"id": "orlen", "aliases": ["orlen", "pkn orlen", "stop cafe", "orlen stop cafe"], "brands": ["orlen", "stop cafe"]},
+  {"id": "circlek", "aliases": ["circle k", "circlek"], "brands": ["circle k"]},
+  {"id": "bp", "aliases": ["bp", "stacja bp"], "brands": ["wild bean cafe"]},
+  {"id": "shell", "aliases": ["shell"], "brands": ["shell cafe"]}
+ ]
+}

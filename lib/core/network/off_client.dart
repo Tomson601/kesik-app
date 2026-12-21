@@ -31,6 +31,7 @@ class OffClient {
     'serving_quantity',
     'serving_quantity_unit',
     'categories_tags',
+    'stores_tags',
   ];
 
   static Uri productUri(String barcode) => Uri.https(

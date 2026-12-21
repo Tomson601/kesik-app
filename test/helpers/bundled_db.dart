@@ -20,7 +20,8 @@ CREATE TABLE products (
   serving_quantity REAL,
   ingredients TEXT,
   image_url TEXT,
-  popularity INTEGER NOT NULL
+  popularity INTEGER NOT NULL,
+  stores TEXT
 )
 ''',
   'CREATE TABLE word_forms (form TEXT PRIMARY KEY, lemmas TEXT NOT NULL)',

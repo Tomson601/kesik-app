@@ -12,6 +12,18 @@ Nutriments scalePortion(Nutriments per100, double amount) => Nutriments(
   carbs: scaleTo(per100.carbs, amount),
 );
 
+/// Sum of [items], unknown values counted as 0.
+Nutriments sumNutriments(Iterable<Nutriments> items) {
+  var kcal = 0.0, protein = 0.0, fat = 0.0, carbs = 0.0;
+  for (final n in items) {
+    kcal += n.kcal ?? 0;
+    protein += n.protein ?? 0;
+    fat += n.fat ?? 0;
+    carbs += n.carbs ?? 0;
+  }
+  return Nutriments(kcal: kcal, protein: protein, fat: fat, carbs: carbs);
+}
+
 /// Sum of one nutrient over several entries.
 ///
 /// [value] is null when none of the entries has data. [isPartial] is true

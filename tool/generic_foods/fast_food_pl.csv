@@ -1,0 +1,23 @@
+id,name,brand,kcal,protein,fat,carbs,serving,source
+mcd-hamburger,Hamburger,McDonald's,243,13,8.9,27,106,mcd
+mcd-cheeseburger,Cheeseburger,McDonald's,254,13,11,25,120,mcd
+mcd-big-mac,Big Mac,McDonald's,231,12,12,18,235,mcd
+mcd-mcroyal,McRoyal,McDonald's,256,15,13,18,214,mcd
+mcd-mcchicken,McChicken,McDonald's,229,11,9.0,25,189,mcd
+mcd-wiesmac,WieśMac,McDonald's,261,13,16,15,233,mcd
+mcd-mcwrap-klasyczny,McWrap Chrupiący Klasyczny,McDonald's,209,9.0,8.5,23,274,mcd
+mcd-mcnuggets-6,McNuggets (6 szt.),McDonald's,241,15,11,19,109,mcd
+mcd-frytki,Frytki (średnie),McDonald's,287,3.6,14,36,114,mcd
+mcd-salatka-kurczak,Sałatka Kurczak Premium,McDonald's,129,9.2,6.7,7.3,255,mcd
+mcd-mcmuffin-jajko-bekon,McMuffin Jajko i Bekon,McDonald's,244,13,12,21,123,mcd
+mcd-mcflurry-lion,McFlurry Lion,McDonald's,173,3.8,5.3,27,159,mcd
+kfc-zinger,Zinger Burger,KFC,262,15,13,21,170,kfc
+kfc-grander,Grander Burger,KFC,252,12,13,20,300,kfc
+kfc-twister,Twister,KFC,256,10,13,25,226,kfc
+kfc-longer,Longer,KFC,244,12,6.4,34,127,kfc
+kfc-qurrito,Qurrito,KFC,301,15,16,23,230,kfc
+kfc-strips,Strips (3 szt.),KFC,288,21,19,9.9,111,kfc
+kfc-hot-wings,Hot Wings (5 szt.),KFC,320,20,21,14,180,kfc
+kfc-piers,Kurczak Kentucky – pierś,KFC,236,27,11,7.3,100,kfc
+kfc-udko,Kurczak Kentucky – udko,KFC,248,21,16,5.8,111,kfc
+kfc-frytki,Frytki,KFC,252,3.6,10,37,80,kfc

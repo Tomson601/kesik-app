@@ -1,28 +1,47 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/models/product.dart';
+import '../../catalog/data/generic_food_catalog.dart';
+import '../../catalog/domain/generic_food.dart';
 import '../../product/data/product_local_source.dart';
 import '../domain/search_text.dart';
 import 'bundled_product_source.dart';
 
 /// Searches products offline: the local cache (products the user already
-/// opened) first, then the bundled database.
+/// opened) first, then generic foods and dishes, then the bundled database.
 class ProductSearchRepository {
-  ProductSearchRepository({required this._cacheDb, this.bundled});
+  ProductSearchRepository({required this._cacheDb, this.bundled, this.generic});
 
   final Database _cacheDb;
   final BundledProductSource? bundled;
+  final GenericFoodCatalog? generic;
 
-  Future<List<Product>> search(String query, {int limit = 40}) async {
+  /// With [store] only products of that store (all of them, by popularity,
+  /// when [query] is empty).
+  Future<List<Product>> search(
+    String query, {
+    int limit = 40,
+    String? store,
+  }) async {
     final tokens = searchTokens(query);
-    if (tokens.isEmpty) return const [];
+    if (tokens.isEmpty && store == null) return const [];
 
-    final cached = await _searchCache(tokens);
-    final seen = {for (final p in cached) p.barcode};
-    final fromBundle = await bundled?.search(tokens, limit: limit) ?? const [];
-    return [
-      ...cached,
-      ...fromBundle.where((p) => !seen.contains(p.barcode)),
+    final cached = (await _searchCache(tokens))
+        .where((p) => store == null || p.stores.contains(store))
+        .toList();
+    final lemmas = await bundled?.lemmasFor(tokens) ?? const {};
+    final generics = <Product>[
+      for (final f
+          in generic?.search(tokens, lemmas: lemmas, store: store) ??
+              const <GenericFood>[])
+        f.toProduct(),
+    ];
+    final fromBundle =
+        await bundled?.search(tokens, limit: limit, store: store) ?? const [];
+    final seen = <String>{};
+    return <Product>[
+      for (final p in [...cached, ...generics, ...fromBundle])
+        if (seen.add(p.barcode)) p,
     ].take(limit).toList();
   }
 

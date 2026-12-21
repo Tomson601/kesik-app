@@ -7,7 +7,11 @@ enum ProductSource {
   user,
 
   /// A dish cooked by the user, computed from its ingredients.
-  recipe;
+  recipe,
+
+  /// A generic food or dish without a barcode (bundled catalog: USDA
+  /// values or a fast-food chain's table). Never stored in the cache.
+  generic;
 
   static ProductSource fromName(String? name) =>
       values.firstWhere((s) => s.name == name, orElse: () => off);

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,19 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../search/presentation/search_providers.dart';
 
-/// Product thumbnail: bundled image (works offline) -> network image
-/// (cached on disk) -> branded placeholder.
+/// Product thumbnail: the user's own photo -> image from the offline pack
+/// -> network image (cached on disk) -> branded placeholder.
 class ProductImage extends ConsumerWidget {
   const ProductImage({
     super.key,
     required this.barcode,
     this.imageUrl,
+    this.photoPath,
     this.size = 48,
     this.radius = 12,
   });
 
   final String? barcode;
   final String? imageUrl;
+  final String? photoPath;
   final double size;
   final double radius;
 
@@ -31,7 +35,14 @@ class ProductImage extends ConsumerWidget {
     final placeholder = _Placeholder(size: size);
 
     final Widget child;
-    if (bytes != null) {
+    if (photoPath != null) {
+      child = Image.file(
+        File(photoPath!),
+        fit: BoxFit.cover,
+        cacheWidth: (size * 3).round(),
+        errorBuilder: (_, _, _) => placeholder,
+      );
+    } else if (bytes != null) {
       child = Image.memory(
         bytes,
         fit: BoxFit.contain,

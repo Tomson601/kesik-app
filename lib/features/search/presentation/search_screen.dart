@@ -5,13 +5,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format.dart';
 import '../../../core/models/product.dart';
+import '../../../core/models/product_source.dart';
 import '../../../core/strings.dart';
+import '../../catalog/presentation/catalog_screen.dart';
+import '../../food_recognition/presentation/food_recognition_screen.dart';
 import '../../diary/domain/meal_type.dart';
 import '../../product/presentation/product_form_screen.dart';
 import '../../product/presentation/product_image.dart';
 import '../../product/presentation/product_providers.dart';
 import '../../product/presentation/product_screen.dart';
 import '../../scanner/presentation/scanner_screen.dart';
+import '../../stores/presentation/store_badge.dart';
 import 'search_providers.dart';
 
 /// Offline product search (cache + bundled DB) with a shortcut to the
@@ -20,10 +24,18 @@ import 'search_providers.dart';
 /// With [pickMode] (recipe ingredients) the screen pops with the chosen
 /// [Product] instead of opening it.
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key, this.mealType, this.pickMode = false});
+  const SearchScreen({
+    super.key,
+    this.mealType,
+    this.pickMode = false,
+    this.planDate,
+  });
 
   final MealType? mealType;
   final bool pickMode;
+
+  /// Opened from the planner: products are added to the plan on this day.
+  final DateTime? planDate;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -33,6 +45,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
   String _query = '';
+
+  /// Store filter (store id), null for all stores.
+  String? _store;
 
   @override
   void dispose() {
@@ -56,11 +71,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            ProductScreen(barcode: product.barcode, mealType: widget.mealType),
+        builder: (_) => ProductScreen(
+          barcode: product.barcode,
+          mealType: widget.mealType,
+          planDate: widget.planDate,
+        ),
       ),
     );
   }
+
+  void _openCatalog() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          CatalogScreen(mealType: widget.mealType, planDate: widget.planDate),
+    ),
+  );
 
   Future<void> _addOwn({String? barcode}) async {
     final navigator = Navigator.of(context);
@@ -106,7 +131,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final results = ref.watch(productSearchProvider(_query));
+    final results = ref.watch(
+      productSearchProvider((query: _query, store: _store)),
+    );
+    final browsing = _query.isEmpty && _store == null;
     final title = widget.pickMode
         ? S.pickIngredient
         : widget.mealType == null
@@ -117,6 +145,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       appBar: AppBar(
         title: Text(title),
         actions: [
+          if (!widget.pickMode)
+            IconButton(
+              tooltip: S.dishPhoto,
+              icon: const Icon(Icons.restaurant_rounded),
+              onPressed: () => recognizeDish(
+                context,
+                ref,
+                mealType: widget.mealType,
+                planDate: widget.planDate,
+              ),
+            ),
           IconButton(
             tooltip: S.scan,
             icon: const Icon(Icons.qr_code_scanner_rounded),
@@ -148,20 +187,51 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onChanged: _onChanged,
             ),
           ),
+          StoreFilterBar(
+            selected: _store,
+            allLabel: S.allStores,
+            onSelected: (id) => setState(() => _store = id),
+          ),
           Expanded(
             child: switch (results) {
               AsyncData(:final value) when value.isEmpty => _Message(
-                _query.isEmpty ? S.searchEmptyStart : S.noResults,
-                action: OutlinedButton.icon(
-                  onPressed: _addOwn,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(S.addOwnProduct),
+                browsing ? S.searchEmptyStart : S.noResults,
+                action: Column(
+                  children: [
+                    if (!widget.pickMode) ...[
+                      FilledButton.tonalIcon(
+                        onPressed: _openCatalog,
+                        icon: const Icon(Icons.menu_book_rounded),
+                        label: const Text(S.catalog),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    OutlinedButton.icon(
+                      onPressed: _addOwn,
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text(S.addOwnProduct),
+                    ),
+                  ],
                 ),
               ),
               AsyncData(:final value) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 children: [
-                  if (_query.isEmpty)
+                  if (browsing && !widget.pickMode)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          leading: const Icon(Icons.menu_book_rounded),
+                          title: const Text(S.catalog),
+                          subtitle: const Text(S.catalogHint),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: _openCatalog,
+                        ),
+                      ),
+                    ),
+                  if (browsing)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
                       child: Text(
@@ -213,6 +283,7 @@ class _ResultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final subtitle = [
+      if (product.source == ProductSource.generic) S.genericBadge,
       if (product.isUserProduct) S.ownBadge,
       if (product.isRecipe) S.recipeBadge,
       if (product.brand != null) product.brand!,
@@ -224,7 +295,11 @@ class _ResultTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            ProductImage(barcode: product.barcode, imageUrl: product.imageUrl),
+            ProductImage(
+              barcode: product.barcode,
+              imageUrl: product.imageUrl,
+              photoPath: product.photoPath,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -238,13 +313,23 @@ class _ResultTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      if (product.stores.isNotEmpty) ...[
+                        StoreBadges(product.stores, size: 16),
+                        const SizedBox(width: 2),
+                      ],
+                      Expanded(
+                        child: Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

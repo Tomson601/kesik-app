@@ -5,6 +5,9 @@ Sources:
   (static.openfoodfacts.org/data). Only products sold in Poland with a name
   and energy value are kept, with the fields the app needs (per 100 g/ml),
   ingredients and the front image URL.
+- stores.json (this folder): store badges. A product gets a store when its
+  OFF `stores` field names the chain, or when one of its brands is a
+  private label listed on the chain's own website.
 - PoliMorf (BSD 2-clause, zil.ipipan.waw.pl/PoliMorf): Polish inflection
   dictionary, used so that search matches any grammatical form
   ("masłem" -> "masło").
@@ -20,6 +23,7 @@ build_images_db.py from the image URLs stored here.
 
 import argparse
 import gzip
+import json
 import os
 import re
 import sqlite3
@@ -36,7 +40,7 @@ POLIMORF_URL = (
 USER_AGENT = "Kesik/0.1.0 (github.com/Tomson601)"
 
 # Bump together with `bundledDbVersion` in lib/core/db/bundled_products_db.dart.
-DATASET_VERSION = 2
+DATASET_VERSION = 3
 
 EXTRACT_SQL = """
 COPY (
@@ -44,6 +48,7 @@ COPY (
     code,
     product_name,
     brands,
+    stores,
     quantity,
     product_quantity,
     serving_quantity,
@@ -69,6 +74,8 @@ SELECT
   code,
   trim(product_name) AS name,
   trim(split_part(brands, ',', 1)) AS brand,
+  brands AS all_brands,
+  stores,
   try_cast(kcal AS DOUBLE) AS kcal,
   try_cast(kj AS DOUBLE) AS kj,
   try_cast(energy AS DOUBLE) AS energy,
@@ -119,6 +126,45 @@ def normalize(text: str) -> str:
     text = "".join(c for c in text if not unicodedata.combining(c))
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return " ".join(text.split())
+
+
+def load_stores():
+    """Returns (alias -> store id, brand -> store id, store ids in order)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stores.json")
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    stores = data["stores"]
+    # None: a longer name of another chain, stops the alias lookup.
+    aliases, brands = {name: None for name in data["ignore"]}, {}
+    for store in stores:
+        for alias in store["aliases"]:
+            assert normalize(alias) == alias, alias
+            aliases[alias] = store["id"]
+        for brand in store["brands"]:
+            assert normalize(brand) == brand, brand
+            assert brand not in brands, brand
+            brands[brand] = store["id"]
+    return aliases, brands, [s["id"] for s in stores]
+
+
+def match_stores(stores_text, brands_text, aliases, brands, order):
+    """Store ids for a product, in the order of stores.json."""
+    found = set()
+    for value in (stores_text or "").split(","):
+        words = normalize(value).split()
+        # An alias matches the whole value or its leading words
+        # ("lidl", "lidl polska", "carrefour express").
+        for n in range(len(words), 0, -1):
+            prefix = " ".join(words[:n])
+            if prefix in aliases:
+                if aliases[prefix]:
+                    found.add(aliases[prefix])
+                break
+    for value in (brands_text or "").split(","):
+        store = brands.get(normalize(value))
+        if store:
+            found.add(store)
+    return [s for s in order if s in found]
 
 
 def valid(value, upper):
@@ -174,6 +220,11 @@ def main():
     parser.add_argument("--cache", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--pylib", help="extra sys.path entry for duckdb")
+    parser.add_argument(
+        "--keep-images-from",
+        help="earlier products_pl.db whose image pack (image_* meta) stays "
+        "valid; images are looked up by barcode",
+    )
     args = parser.parse_args()
     if args.pylib:
         sys.path.insert(0, args.pylib)
@@ -202,6 +253,7 @@ def main():
         print("Downloading PoliMorf...", flush=True)
         download(POLIMORF_URL, polimorf)
 
+    aliases, store_brands, store_order = load_stores()
     rows = con.execute(TRANSFORM_SQL.format(src=subset)).fetchall()
     cols = [d[0] for d in con.description]
     print(f"Candidates: {len(rows)}", flush=True)
@@ -225,6 +277,9 @@ def main():
         package = valid(r["package_quantity"], 100000)
         serving = valid(r["serving_quantity"], 100000)
         image = r["image_small_url"]
+        stores = match_stores(
+            r["stores"], r["all_brands"], aliases, store_brands, store_order
+        )
         products.append(
             {
                 "barcode": code,
@@ -241,6 +296,7 @@ def main():
                 "ingredients": clean_text(r["ingredients_text"], 4000),
                 "image_url": image if image and IMAGE_URL.match(image) else None,
                 "popularity": int(r["popularity"] or 0),
+                "stores": ",".join(stores) or None,
             }
         )
         seen.add(code)
@@ -266,6 +322,14 @@ def main():
         # Leading/trailing spaces allow word-prefix matching: LIKE '% lemma%'.
         p["search_lemmas"] = " " + " ".join(lemmas) + " "
 
+    image_meta = []
+    if args.keep_images_from:
+        old = sqlite3.connect(args.keep_images_from)
+        image_meta = old.execute(
+            "SELECT key, value FROM meta WHERE key LIKE 'image%'"
+        ).fetchall()
+        old.close()
+
     if os.path.exists(args.out):
         os.remove(args.out)
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
@@ -288,7 +352,9 @@ def main():
           serving_quantity REAL,
           ingredients TEXT,
           image_url TEXT,
-          popularity INTEGER NOT NULL
+          popularity INTEGER NOT NULL,
+          -- Comma separated store ids (tool/product_db/stores.json).
+          stores TEXT
         );
         -- Inflected form -> space separated lemmas. Forms that are their own
         -- only lemma are omitted (the query word is used as is then).
@@ -299,7 +365,7 @@ def main():
     columns = [
         "barcode", "name", "brand", "search_text", "search_lemmas", "kcal",
         "protein", "fat", "carbs", "unit", "package_quantity",
-        "serving_quantity", "ingredients", "image_url", "popularity",
+        "serving_quantity", "ingredients", "image_url", "popularity", "stores",
     ]
     db.executemany(
         f"INSERT INTO products ({', '.join(columns)}) "
@@ -322,6 +388,7 @@ def main():
             ("source", "Open Food Facts (ODbL), openfoodfacts.org"),
             ("lemmas", "PoliMorf 0.6.7 (BSD-2-Clause)"),
             ("count", str(len(products))),
+            *image_meta,
         ],
     )
     db.execute("CREATE INDEX idx_products_popularity ON products(popularity DESC)")
@@ -331,6 +398,13 @@ def main():
     size = os.path.getsize(args.out) / 1e6
     with_img = sum(1 for p in products if p["image_url"])
     with_ing = sum(1 for p in products if p["ingredients"])
+    per_store = defaultdict(int)
+    for p in products:
+        for store in (p["stores"] or "").split(","):
+            if store:
+                per_store[store] += 1
+    print("Products per store: " + ", ".join(
+        f"{s} {per_store.get(s, 0)}" for s in store_order))
     print(
         f"Wrote {len(products)} products ({with_ing} with ingredients, "
         f"{with_img} with image URL) to {args.out} ({size:.1f} MB)"

@@ -1,8 +1,14 @@
+import 'package:intl/intl.dart';
+
+import '../features/calendar/domain/calendar_event.dart';
+import '../features/calendar/domain/calendar_view.dart';
+import '../features/catalog/domain/generic_food.dart';
 import '../features/diary/domain/meal_type.dart';
 import '../features/product/domain/product_draft.dart';
 import '../features/profile/domain/user_profile.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/stats/domain/stats.dart';
+import 'format.dart';
 import 'models/nutrition_unit.dart';
 
 /// All user-facing (Polish) UI strings live here, so i18n can be added later.
@@ -148,10 +154,18 @@ abstract final class S {
   static String labelFilled(int n) =>
       'Uzupełniono $n z 4 wartości. Sprawdź je przed zapisem.';
   static const fromLabel = 'Z etykiety, sprawdź';
-  static const labelCameraDenied =
+  static const cameraDenied =
       'Brak dostępu do aparatu. Zezwól na niego w ustawieniach telefonu albo '
       'wybierz zdjęcie z galerii.';
   static const labelError = 'Nie udało się odczytać zdjęcia.';
+  static const photoError = 'Nie udało się wczytać zdjęcia.';
+
+  // Photos of own products and dishes
+  static const photo = 'Zdjęcie';
+  static const photoHint = 'Dodaj zdjęcie produktu albo dania.';
+  static const addPhoto = 'Dodaj zdjęcie';
+  static const changePhoto = 'Zmień';
+  static const removePhoto = 'Usuń';
 
   // Recipes
   static const myRecipes = 'Moje dania';
@@ -214,6 +228,453 @@ abstract final class S {
   static String totalAmount(String count, String amount, String total) =>
       '$count × $amount = $total';
 
+  // Catalog (generic foods and dishes)
+  static const catalog = 'Katalog potraw';
+  static const catalogHint = 'Dania, zupy, owoce, fast food i więcej';
+  static const allCategories = 'Wszystko';
+  static const allStores = 'Wszystkie sklepy';
+  static String foodCategory(FoodCategory c) => switch (c) {
+    FoodCategory.mains => 'Dania główne',
+    FoodCategory.soups => 'Zupy',
+    FoodCategory.sides => 'Dodatki',
+    FoodCategory.salads => 'Sałatki',
+    FoodCategory.breakfast => 'Śniadania',
+    FoodCategory.desserts => 'Desery',
+    FoodCategory.fastFood => 'Fast food',
+    FoodCategory.stations => 'Sklepy i stacje',
+    FoodCategory.baked => 'Pieczywo',
+    FoodCategory.fruit => 'Owoce',
+    FoodCategory.vegetables => 'Warzywa i strączki',
+    FoodCategory.meatFish => 'Mięso i ryby',
+    FoodCategory.dairy => 'Nabiał',
+    FoodCategory.grains => 'Zboża',
+    FoodCategory.extras => 'Dodatki do potraw',
+  };
+  static String portionOf(String amount) => 'porcja $amount';
+  static const genericBadge = 'Katalog';
+
+  // Dish recognition
+  static const dishRecognition = 'Rozpoznawanie dania';
+  static const dishPhoto = 'Zdjęcie dania';
+  static const dishPhotoHint =
+      'Zrób zdjęcie talerza z góry, w dobrym świetle. Kęsik zaproponuje danie, '
+      'a gramaturę potwierdzisz sam.';
+  static const dishRecognizing = 'Rozpoznaję danie…';
+  static const dishSuggestions = 'Co to jest?';
+  static const dishUncertain =
+      'Nie jestem pewien. Wybierz właściwe danie albo wyszukaj je.';
+  static const dishNotRecognized = 'Nie rozpoznano dania';
+  static const dishNotRecognizedBody =
+      'Spróbuj zrobić zdjęcie z bliska albo wyszukaj danie ręcznie.';
+  static String dishUnknownToCatalog(String label) =>
+      'Model widzi „$label”, ale nie ma tego dania w katalogu. Wyszukaj je '
+      'ręcznie.';
+  static const dishRecognitionError = 'Nie udało się rozpoznać zdjęcia.';
+  static const dishSearchInstead = 'Żadne z tych, wyszukam';
+  static const dishOtherPhoto = 'Inne zdjęcie';
+  static const dishRecognitionNote =
+      'Rozpoznawanie działa na telefonie, bez internetu. Wartości są '
+      'przybliżone (USDA), sprawdź gramaturę przed zapisem.';
+
+  // Planner
+  static const planner = 'Plan posiłków';
+  static const addToPlan = 'Dodaj do planu';
+  static const planForDay = 'Zaplanuj na dzień';
+  static String addToPlanKcal(String day, String kcal) =>
+      'Do planu · $day · $kcal';
+  static String plannedFor(String day) => 'Zaplanowano na $day';
+  static String shortDate(DateTime d) => DateFormat('d MMM', 'pl_PL').format(d);
+  static String longDate(DateTime d) =>
+      DateFormat('EEEE, d MMMM', 'pl_PL').format(d);
+  static const previousMonth = 'Poprzedni miesiąc';
+  static const nextMonth = 'Następny miesiąc';
+  static const nothingPlanned = 'Nic nie zaplanowano';
+  static String planKcalOfGoal(String kcal, String goal) =>
+      'Zaplanowano $kcal z $goal kcal';
+  static const moveToDiary = 'Przenieś do dziennika';
+  static const moveAllToDiary = 'Przenieś cały dzień do dziennika';
+  static const movedToDiary = 'Przeniesiono do dziennika';
+  static const clearDay = 'Wyczyść plan dnia';
+  static const autoPlan = 'Zaplanuj automatycznie';
+  static const autoPlanBody =
+      'Kęsik ułoży posiłki pod Twój dzienny cel kcal i makro z katalogu potraw '
+      'i Twoich dań. Działa bez internetu.';
+  static const useMyRecipes = 'Uwzględnij moje dania';
+  static const skipPlannedDays = 'Pomiń dni, które mają już plan';
+  static const autoPlanGenerate = 'Ułóż plan';
+  static const autoPlanAgain = 'Losuj ponownie';
+  static const autoPlanNothing = 'Wszystkie wybrane dni mają już plan.';
+  static const autoPlanSaved = 'Zapisano plan';
+  static const autoPlanNote =
+      'Plan to propozycja: wartości są przybliżone, porcje możesz zmienić.';
+  static String monthTitle(DateTime d) {
+    final text = DateFormat('LLLL yyyy', 'pl_PL').format(d);
+    return text[0].toUpperCase() + text.substring(1);
+  }
+
+  // Reminders
+  static const reminders = 'Powiadomienia';
+  static const remindersHint =
+      'Posiłki, woda, kreatyna, białko, trening, plan na jutro i ważenie.';
+  static String remindersOn(int count) =>
+      'Włączone: ${_plural(count, 'rodzaj', 'rodzaje', 'rodzajów')}';
+  static const mealReminders = 'Przypomnienia o posiłkach';
+  static const mealRemindersHint =
+      'Z zaplanowanymi daniami, jeśli są. Bez przypomnienia, gdy posiłek '
+      'jest już w dzienniku.';
+  static const planReminder = 'Zaplanuj jutro';
+  static const planReminderHint =
+      'Wieczorem, tylko gdy na jutro nie ma jeszcze planu.';
+  static const weighInReminder = 'Cotygodniowe ważenie';
+  static const weighInDay = 'Dzień';
+  static const reminderTime = 'Godzina';
+  static String weekdayName(int weekday) => const [
+    'Poniedziałek',
+    'Wtorek',
+    'Środa',
+    'Czwartek',
+    'Piątek',
+    'Sobota',
+    'Niedziela',
+  ][weekday - 1];
+  static String clockTime(int minutes) =>
+      '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
+  static const notificationsDenied =
+      'Brak zgody na powiadomienia. Możesz ją włączyć w ustawieniach '
+      'telefonu.';
+  static const remindersNote =
+      'Powiadomienia mogą przyjść z kilkuminutowym opóźnieniem (oszczędzanie '
+      'baterii). Jeśli nie przychodzą, sprawdź ustawienia baterii dla Kęsika.';
+  static String mealReminderTitle(MealType meal) => switch (meal) {
+    MealType.breakfast => 'Pora na śniadanie',
+    MealType.lunch => 'Pora na obiad',
+    MealType.dinner => 'Pora na kolację',
+    MealType.snack => 'Pora na przekąskę',
+  };
+  static const mealReminderBody = 'Nie zapomnij zapisać posiłku w Kęsiku.';
+  static String mealReminderPlanned(String names, String kcal) =>
+      'W planie: $names ($kcal)';
+  static const planReminderTitle = 'Plan na jutro';
+  static const planReminderBody =
+      'Na jutro nie masz jeszcze planu posiłków. Ułóż go w minutę.';
+  static const weighInReminderTitle = 'Czas na ważenie';
+  static const weighInReminderBody =
+      'Zważ się rano, na czczo, i zapisz wagę w Kęsiku.';
+  static const reminderChannel = 'Przypomnienia';
+  static const reminderChannelDescription =
+      'Posiłki, woda, suplementy, trening, kalendarz i ważenie';
+
+  // Reminders: water, supplements, protein, workouts
+  static const waterReminder = 'Picie wody';
+  static String waterReminderHint(int goalMl) =>
+      'Co jakiś czas, aż wypijesz ${liters(goalMl)}. Z przyciskiem '
+      '„+ szklanka” w powiadomieniu.';
+  static const waterFrom = 'Od';
+  static const waterTo = 'Do';
+  static const waterEvery = 'Co ile';
+  static String intervalName(int minutes) => switch (minutes) {
+    60 => 'co godzinę',
+    90 => 'co 1,5 godziny',
+    _ when minutes % 60 == 0 => 'co ${minutes ~/ 60} godziny',
+    _ => 'co $minutes min',
+  };
+  static const waterReminderTitle = 'Czas na wodę';
+  static String waterReminderBody(int glassMl, int goalMl) =>
+      'Wypij szklankę ($glassMl ml). Dzienny cel: ${liters(goalMl)}.';
+  static const waterAction = '+ szklanka';
+  static const creatineReminder = 'Kreatyna';
+  static const creatineReminderHint =
+      'Codziennie o stałej porze. Bez przypomnienia, gdy już odhaczona.';
+  static const creatineReminderTitle = 'Kreatyna';
+  static const creatineReminderBody = 'Pora na dzienną porcję kreatyny.';
+  static const creatineAction = 'Wzięta';
+  static const proteinReminder = 'Białko';
+  static const proteinReminderHint =
+      'Wieczorem, tylko gdy brakuje białka do dziennego celu.';
+  static const proteinReminderTitle = 'Białko na dziś';
+  static String proteinReminderMissing(String grams) =>
+      'Brakuje $grams białka do celu. Może shake albo twarożek?';
+  static String proteinReminderGoal(String grams) =>
+      'Sprawdź, czy dobijasz do celu białka ($grams).';
+  static const proteinReminderBody =
+      'Pamiętaj o białku: odżywka, nabiał, mięso albo strączki.';
+  static const workoutReminder = 'Trening';
+  static const workoutReminderHint =
+      'W dni z treningiem w planie, dopóki nie odhaczysz wszystkich ćwiczeń.';
+  static String workoutReminderTitle(String name) => 'Dziś trening: $name';
+  static String workoutReminderBody(int exercises) =>
+      '${exercisesCount(exercises)} do odhaczenia w Kęsiku.';
+  static const watchTitle = 'Powiadomienia na zegarku';
+  static const watchBody =
+      'Jeśli masz smartwatch sparowany z telefonem (Wear OS, Galaxy Watch, '
+      'opaska przez jej aplikację, Apple Watch), przypomnienia pojawią się '
+      'też na nim, a przyciski „+ szklanka” i „Wzięta” zadziałają z '
+      'nadgarstka. Sprawdź, czy aplikacja zegarka pokazuje powiadomienia '
+      'z Kęsika.';
+  static String eventReminderBody(
+    CalendarEvent event,
+    DateTime day,
+    DateTime today,
+  ) {
+    final diff = DateTime(
+      day.year,
+      day.month,
+      day.day,
+    ).difference(today).inDays;
+    final when = switch (diff) {
+      0 => 'Dziś',
+      1 => 'Jutro',
+      _ => DateFormat('EEEE, d MMMM', 'pl_PL').format(day),
+    };
+    return event.allDay
+        ? '$when, cały dzień'
+        : '$when, ${timeRange(event.start, event.end)}';
+  }
+
+  // Navigation
+  static const navDiary = 'Dziennik';
+  static const navCalendar = 'Kalendarz';
+  static const navTraining = 'Trening';
+
+  // Water and supplements
+  static const water = 'Woda';
+  static String waterOfGoal(int ml, int goalMl) => '$ml z ${liters(goalMl)}';
+  static const waterUndo = 'Cofnij ostatnią szklankę';
+  static const creatine = 'Kreatyna';
+  static const waterGoal = 'Dzienny cel wody';
+  static const glassSize = 'Szklanka';
+  static String liters(int ml) => '${formatNumber(ml / 1000)} l';
+
+  // Calendar
+  static const calendarLoadError = 'Nie udało się wczytać kalendarza.';
+  static const calendarViewMenu = 'Widok';
+  static String calendarViewName(CalendarView view) => switch (view) {
+    CalendarView.schedule => 'Harmonogram',
+    CalendarView.day => 'Dzień',
+    CalendarView.threeDays => '3 dni',
+    CalendarView.week => 'Tydzień',
+    CalendarView.month => 'Miesiąc',
+  };
+  static const goToToday = 'Dziś';
+  static const previousPeriod = 'Wstecz';
+  static const nextPeriod = 'Dalej';
+  static const newEvent = 'Nowy wpis';
+  static String moreEvents(int n) => '+$n';
+  static const untitled = '(bez tytułu)';
+  static const allDay = 'Cały dzień';
+  static String timeRange(int start, int end) =>
+      '${clockTime(start)} – ${clockTime(end % (24 * 60))}';
+  static const scheduleEmpty =
+      'Nic nie zaplanowano na najbliższe tygodnie. Dodaj wpis przyciskiem +.';
+  static const eventTitleHint = 'Dodaj tytuł';
+  static const eventTitleRequired = 'Wpisz tytuł.';
+  static const eventStart = 'Początek';
+  static const eventEnd = 'Koniec';
+  static const eventEndBeforeStart = 'Koniec musi być po początku.';
+  static String repeatName(EventRepeat repeat) => switch (repeat) {
+    EventRepeat.none => 'Nie powtarza się',
+    EventRepeat.daily => 'Codziennie',
+    EventRepeat.weekly => 'Co tydzień',
+    EventRepeat.monthly => 'Co miesiąc',
+    EventRepeat.yearly => 'Co roku',
+  };
+  static const noReminder = 'Bez przypomnienia';
+  static String reminderBeforeName(int minutes, {required bool allDay}) {
+    if (allDay) {
+      return switch (minutes) {
+        0 => 'W dniu wydarzenia o 9:00',
+        1440 => 'Dzień wcześniej o 9:00',
+        10080 => 'Tydzień wcześniej o 9:00',
+        _ => '${minutes ~/ 1440} dni wcześniej o 9:00',
+      };
+    }
+    return switch (minutes) {
+      0 => 'W chwili rozpoczęcia',
+      < 60 => '$minutes min wcześniej',
+      60 => '1 godz. wcześniej',
+      1440 => '1 dzień wcześniej',
+      _ when minutes % 1440 == 0 => '${minutes ~/ 1440} dni wcześniej',
+      _ => '${minutes ~/ 60} godz. wcześniej',
+    };
+  }
+
+  static const eventNotesHint = 'Dodaj opis';
+  static const eventSaved = 'Dodano do kalendarza';
+  static const eventUpdated = 'Zapisano zmiany';
+  static const eventDeleted = 'Usunięto wpis';
+  static const deleteEventTitle = 'Usunąć wpis?';
+  static const deleteEventBody = 'Wpis zniknie z kalendarza.';
+  static const deleteRepeatingEventBody =
+      'To wydarzenie się powtarza. Usunięte zostaną wszystkie jego terminy.';
+  static const eventColorNames = [
+    'Pawi',
+    'Pomidorowy',
+    'Flaming',
+    'Mandarynkowy',
+    'Bananowy',
+    'Szałwiowy',
+    'Bazyliowy',
+    'Jagodowy',
+    'Lawendowy',
+    'Winogronowy',
+    'Grafitowy',
+  ];
+
+  // Training
+  static const training = 'Trening';
+  static const editPlan = 'Plan';
+  static const trainingLoadError = 'Nie udało się wczytać planu treningowego.';
+  static const noPlanTitle = 'Brak planu treningowego';
+  static const noPlanBody =
+      'Ułóż plan na tydzień: przypisz treningi do dni i dodaj ćwiczenia. '
+      'Potem codziennie odhaczasz, co zrobione.';
+  static const createPlan = 'Ułóż plan';
+  static const restDay = 'Odpoczynek';
+  static const restDayHint =
+      'Na ten dzień nie ma treningu w planie. Regeneracja też się liczy.';
+  static const workoutComplete = 'Trening zaliczony!';
+  static const noExercises = 'Ten trening nie ma jeszcze ćwiczeń.';
+  static const checkAll = 'Odhacz wszystko';
+  static const uncheckAll = 'Odznacz wszystko';
+  static String exercisesDone(int done, int total) =>
+      'Zrobione: $done z $total';
+  static String exercisesCount(int n) =>
+      _plural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń');
+  static String setsCount(int n) => _plural(n, 'seria', 'serie', 'serii');
+  static String weightKg(double kg) => '${formatNumber(kg)} kg';
+  static const weeklyPlan = 'Plan tygodniowy';
+  static const weeklyPlanHint =
+      'Plan powtarza się co tydzień. Dni bez treningu to odpoczynek.';
+  static const workoutName = 'Nazwa treningu';
+  static const workoutNameHint = 'np. Push, Nogi, FBW';
+  static const workoutNameRequired = 'Wpisz nazwę treningu.';
+  static const noExercisesYet =
+      'Dodaj ćwiczenia przyciskiem na dole. Kolejność zmienisz, '
+      'przeciągając za uchwyt.';
+  static const addExercise = 'Dodaj ćwiczenie';
+  static const editExercise = 'Ćwiczenie';
+  static const exerciseName = 'Nazwa';
+  static const exerciseNameHint = 'np. Przysiad ze sztangą';
+  static const sets = 'Serie';
+  static const reps = 'Powtórzenia';
+  static const exerciseWeight = 'Ciężar (opcjonalnie)';
+  static const makeRestDay = 'Ustaw jako odpoczynek';
+  static const planSaved = 'Zapisano plan';
+  static String workoutEventTitle(String name) => 'Trening: $name';
+
+  // Training cycle (weeks A / B / C)
+  static const trainingCycle = 'Cykl tygodni';
+  static String cycleName(int length) => switch (length) {
+    1 => 'Bez cyklu',
+    2 => 'A / B',
+    _ => 'A / B / C',
+  };
+  static String cycleHint(int length) =>
+      'Tygodnie zmieniają się co poniedziałek: '
+      '${[for (var w = 0; w < length; w++) String.fromCharCode(0x41 + w)].join(' → ')}'
+      ' → A…';
+  static const currentWeekIs = 'Ten tydzień to';
+  static String weekName(int week) =>
+      'Tydzień ${String.fromCharCode(0x41 + week)}';
+
+  // Plan as a text file
+  static const planExport = 'Eksportuj plan (.txt)';
+  static const planImport = 'Importuj plan (.txt)';
+  static const planExportSubject = 'Kęsik – plan treningowy';
+  static const planImportFailed = 'Nie udało się otworzyć pliku.';
+  static const planImportErrorTitle = 'Nie da się wczytać planu';
+  static String planTextLine(int line, String message) =>
+      'Linia $line: $message';
+  static const planImportConfirmTitle = 'Zastąpić plan?';
+  static String planImportConfirmBody(int days, int cycle) =>
+      'Plan z pliku: ${_plural(days, 'dzień treningowy', 'dni treningowe', 'dni treningowych')}'
+      '${cycle > 1 ? ', cykl ${cycleName(cycle)}' : ''}. Obecny plan zostanie '
+      'zastąpiony. Ćwiczenia o tych samych nazwach zachowają historię '
+      'odhaczeń.';
+  static const planImportConfirm = 'Zastąp';
+  static const planImported = 'Wczytano plan';
+  static const planTextHeader = [
+    'Kęsik – plan treningowy',
+    'Format: DZIEŃ: nazwa treningu, pod spodem ćwiczenia od myślnika:',
+    '- Nazwa ćwiczenia | 4 x 8-10 | 60 kg',
+    'Serie i ciężar są opcjonalne. Linie z # to komentarze.',
+    'CYKL: 1 = ten sam plan co tydzień, 2 = tygodnie A/B, 3 = A/B/C.',
+  ];
+  static const planTextNoDays = '(odpoczynek cały tydzień)';
+  static const planTextBadCycle = 'cykl może mieć od 1 do 3 tygodni.';
+  static String planTextBadWeek(String line) =>
+      'nieznany tydzień „$line” (dozwolone A, B, C).';
+  static const planTextExerciseFirst =
+      'ćwiczenie przed nazwą dnia. Najpierw np. „PONIEDZIAŁEK: Push”.';
+  static String planTextUnknownDay(String day) => 'nieznany dzień „$day”.';
+  static const planTextDuplicateDay = 'ten dzień już był w tym tygodniu.';
+  static const planTextUnknownLine =
+      'nie rozumiem tej linii. Dzień zapisz jako „DZIEŃ: nazwa”, ćwiczenie '
+      'od myślnika.';
+  static const planTextEmpty = 'Plik nie zawiera żadnego dnia treningowego.';
+  static String planTextWeekBeyondCycle(int length) =>
+      'Plik ma tygodnie spoza cyklu (CYKL: $length).';
+  static const planTextNoExerciseName = 'ćwiczenie bez nazwy.';
+
+  // Export / import
+  static const exportImport = 'Eksport i import';
+  static const exportImportHint = 'Kopia zapasowa, arkusze CSV, kalendarz';
+  static const backupSection = 'Kopia zapasowa';
+  static const exportBackup = 'Eksportuj kopię';
+  static const exportBackupHint =
+      'Wszystkie dane w jednym pliku .json. Zapisz go na Dysku lub wyślij '
+      'sobie mailem.';
+  static const importBackup = 'Przywróć z kopii';
+  static const importBackupHint =
+      'Wczytaj plik .json z Kęsika, np. po zmianie telefonu.';
+  static const importConfirmTitle = 'Przywrócić kopię?';
+  static String importConfirmBody(String date) =>
+      'Kopia z $date zastąpi wszystkie obecne dane w aplikacji. Tego nie '
+      'da się cofnąć.';
+  static const importConfirm = 'Przywróć';
+  static const importDone = 'Przywrócono dane z kopii';
+  static const importInvalid = 'To nie jest plik kopii Kęsika.';
+  static const importNewer =
+      'Kopia pochodzi z nowszej wersji Kęsika. Zaktualizuj aplikację.';
+  static const sheetsSection = 'Arkusze';
+  static const exportCsv = 'Eksportuj do CSV';
+  static const exportCsvHint =
+      'Dziennik, waga, woda i treningi do Excela lub Arkuszy Google.';
+  static const calendarSection = 'Kalendarz';
+  static const exportIcs = 'Eksportuj kalendarz (.ics)';
+  static const exportIcsHint =
+      'Wpisy i treningi. Zaimportujesz je w Kalendarzu Google '
+      '(Ustawienia → Importuj) lub w Outlooku.';
+  static const exportNote =
+      'Kopia nie zawiera zdjęć produktów ani pobranej bazy zdjęć. Pliki '
+      'tworzy telefon, nic nie trafia na serwer.';
+  static const exportSubject = 'Kęsik – eksport danych';
+  static const exportFailed = 'Nie udało się przygotować pliku.';
+  static const csvYes = 'tak';
+  static const csvNo = 'nie';
+  static const csvDiaryHeader = [
+    'Data',
+    'Posiłek',
+    'Produkt',
+    'Ilość',
+    'Jednostka',
+    'kcal',
+    'Białko (g)',
+    'Tłuszcze (g)',
+    'Węglowodany (g)',
+  ];
+  static const csvWeightHeader = ['Data', 'Waga (kg)'];
+  static const csvTrackingHeader = ['Data', 'Woda (ml)', 'Kreatyna'];
+  static const csvTrainingHeader = [
+    'Data',
+    'Trening',
+    'Ćwiczenie',
+    'Serie',
+    'Powtórzenia',
+    'Ciężar (kg)',
+    'Zrobione',
+  ];
+
   // Settings
   static const settings = 'Ustawienia';
   static const appearance = 'Wygląd';
@@ -239,7 +700,8 @@ abstract final class S {
   static String clearCacheDone(int n) => 'Usunięto z pamięci: ${itemsCount(n)}';
   static const deleteAll = 'Usuń wszystkie dane';
   static const deleteAllBody =
-      'Usuniesz dziennik, profil i cel, własne produkty, dania oraz '
+      'Usuniesz dziennik, profil i cel, wagę, własne produkty i dania, '
+      'plan posiłków, kalendarz, wodę i suplementy, plan treningowy oraz '
       'ustawienia. Tego nie da się cofnąć.';
   static const deleteAllConfirm = 'Usuń wszystko';
 
@@ -430,6 +892,16 @@ abstract final class S {
       'której wyszukiwanie i skanowanie działa bez internetu. Baza jest '
       'utworem pochodnym udostępnianym na licencji ODbL. Zdjęcia produktów '
       'pochodzą z Open Food Facts i są udostępniane na licencji CC BY-SA 3.0.';
+  static const catalogSourceTitle = 'Katalog potraw';
+  static const catalogSourceBody =
+      'Wartości odżywcze potraw i produktów ogólnych: USDA FoodData Central '
+      '(FNDDS, SR Legacy), domena publiczna. Fast food: tabele wartości '
+      'odżywczych McDonald’s Polska i KFC Polska; wartości przybliżone, '
+      'receptury mogą się zmieniać.';
+  static const recognitionSourceTitle = 'Rozpoznawanie dań';
+  static const recognitionSourceBody =
+      'Model AIY Vision Classifier Food V1 (Google), licencja Apache 2.0. '
+      'Zdjęcie jest analizowane tylko w telefonie.';
   static const inflectionTitle = 'Odmiana słów';
   static const inflectionBody =
       'Wyszukiwarka rozpoznaje odmianę wyrazów dzięki słownikowi PoliMorf '

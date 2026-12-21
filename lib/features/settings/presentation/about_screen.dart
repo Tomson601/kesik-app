@@ -68,6 +68,23 @@ class AboutScreen extends StatelessWidget {
                     style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                   ),
                   const SizedBox(height: 16),
+                  Text(S.catalogSourceTitle, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    S.catalogSourceBody,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    S.recognitionSourceTitle,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    S.recognitionSourceBody,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
                   Text(S.inflectionTitle, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 4),
                   Text(

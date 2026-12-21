@@ -6,12 +6,16 @@ plugins {
 
 android {
     namespace = "com.tomson601.kesik"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 / androidx.core 1.19 need API 37 to
+    // compile against; targetSdk stays the Flutter default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Needed by flutter_local_notifications (java.time on old Android).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -50,4 +54,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

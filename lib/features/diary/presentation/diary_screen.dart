@@ -7,6 +7,8 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/calorie_ring.dart';
 import '../../../core/widgets/macro_progress.dart';
+import '../../food_recognition/presentation/food_recognition_screen.dart';
+import '../../planner/presentation/planner_screen.dart';
 import '../../product/presentation/product_image.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../scanner/presentation/scanner_screen.dart';
@@ -14,12 +16,14 @@ import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../stats/presentation/stats_screen.dart';
+import '../../tracking/presentation/tracking_card.dart';
 import '../domain/diary_date.dart';
 import '../domain/diary_entry.dart';
 import '../domain/meal_type.dart';
 import '../domain/nutrition_calc.dart';
 import 'diary_providers.dart';
 import 'week_strip.dart';
+import '../../stores/presentation/store_badge.dart';
 
 class DiaryScreen extends ConsumerWidget {
   const DiaryScreen({super.key});
@@ -46,10 +50,24 @@ class DiaryScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openScanner(context),
-        icon: const Icon(Icons.qr_code_scanner_rounded),
-        label: const Text(S.scan),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.small(
+            heroTag: 'dish-photo',
+            tooltip: S.dishPhoto,
+            onPressed: () => recognizeDish(context, ref),
+            child: const Icon(Icons.restaurant_rounded),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton.extended(
+            heroTag: 'scan',
+            onPressed: () => openScanner(context),
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+            label: const Text(S.scan),
+          ),
+        ],
       ),
       body: SafeArea(
         bottom: false,
@@ -81,6 +99,12 @@ class DiaryScreen extends ConsumerWidget {
                       tooltip: S.searchTitle,
                       icon: const Icon(Icons.search_rounded),
                       onPressed: () => openSearch(context),
+                    ),
+                    IconButton(
+                      tooltip: S.planner,
+                      icon: const Icon(Icons.event_note_rounded),
+                      onPressed: () =>
+                          Navigator.of(context).push(PlannerScreen.route()),
                     ),
                     IconButton(
                       tooltip: S.stats,
@@ -216,6 +240,8 @@ class _DiaryBodyState extends ConsumerState<_DiaryBody> {
           fatGoal: goals?.fat,
           carbsGoal: goals?.carbs,
         ),
+        const SizedBox(height: 12),
+        TrackingCard(date: diaryDateKey(ref.watch(selectedDateProvider))),
         for (final type in MealType.values.where(
           (m) =>
               visibleMeals.contains(m) || entries.any((e) => e.mealType == m),
@@ -440,13 +466,23 @@ class _EntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  entry.productName,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        entry.productName,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (entry.stores.isNotEmpty) ...[
+                      const SizedBox(width: 6),
+                      StoreBadges(entry.stores, size: 16, max: 2),
+                    ],
+                  ],
                 ),
                 Text(
                   '${formatAmount(entry.amount, entry.unit)} · '

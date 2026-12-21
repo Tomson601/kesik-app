@@ -4,6 +4,7 @@ import '../../../core/db/database_provider.dart';
 import '../../../core/models/product.dart';
 import '../../../core/models/product_source.dart';
 import '../../../core/network/network_providers.dart';
+import '../../catalog/presentation/catalog_providers.dart';
 import '../../search/presentation/search_providers.dart';
 import '../data/product_local_source.dart';
 import '../data/product_remote_source.dart';
@@ -18,7 +19,9 @@ final productRepositoryProvider = FutureProvider<ProductRepository>((
   ref,
 ) async {
   final bundled = await ref.watch(bundledProductSourceProvider.future);
+  final catalog = await ref.watch(genericFoodCatalogProvider.future);
   return ProductRepository(
+    generic: (id) async => catalog.byProductId(id)?.toProduct(),
     local: await ref.watch(productLocalSourceProvider.future),
     remote: OffProductRemoteSource(ref.watch(offClientProvider)),
     offlineFallback: bundled?.find,

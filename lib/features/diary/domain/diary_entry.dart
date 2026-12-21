@@ -19,6 +19,7 @@ class DiaryEntry {
     required this.date,
     required this.createdAt,
     this.per100 = Nutriments.empty,
+    this.stores = const [],
   });
 
   final int? id;
@@ -35,6 +36,9 @@ class DiaryEntry {
   final DateTime createdAt;
   final Nutriments per100;
 
+  /// Store ids of the product (badges), copied when the entry is added.
+  final List<String> stores;
+
   /// Nutrients for the eaten portion.
   Nutriments get portion => scalePortion(per100, amount);
 
@@ -50,6 +54,9 @@ class DiaryEntry {
     per100: json['per100'] is Map<String, dynamic>
         ? Nutriments.fromJson(json['per100'] as Map<String, dynamic>)
         : Nutriments.empty,
+    stores: [
+      for (final id in json['stores'] as List? ?? const []) id as String,
+    ],
   );
 
   Map<String, dynamic> toJson() => {
@@ -62,6 +69,7 @@ class DiaryEntry {
     'date': date,
     'createdAt': createdAt.toIso8601String(),
     'per100': per100.toJson(),
+    'stores': stores,
   };
 
   DiaryEntry copyWith({
@@ -74,6 +82,7 @@ class DiaryEntry {
     String? date,
     DateTime? createdAt,
     Nutriments? per100,
+    List<String>? stores,
   }) => DiaryEntry(
     id: id ?? this.id,
     barcode: barcode ?? this.barcode,
@@ -84,6 +93,7 @@ class DiaryEntry {
     date: date ?? this.date,
     createdAt: createdAt ?? this.createdAt,
     per100: per100 ?? this.per100,
+    stores: stores ?? this.stores,
   );
 
   @override
@@ -97,7 +107,8 @@ class DiaryEntry {
       other.mealType == mealType &&
       other.date == date &&
       other.createdAt == createdAt &&
-      other.per100 == per100;
+      other.per100 == per100 &&
+      other.stores.join(',') == stores.join(',');
 
   @override
   int get hashCode => Object.hash(
@@ -110,5 +121,6 @@ class DiaryEntry {
     date,
     createdAt,
     per100,
+    stores.join(','),
   );
 }
